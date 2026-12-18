@@ -92,6 +92,7 @@ INSTALLED_APPS = (
     'billing.apps.BillingConfig',
     'cloud.apps.CloudConfig',
     'integrations',
+    'china_ext',
     'django.contrib.gis',
     'widget_tweaks',
     'slippers',

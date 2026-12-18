@@ -24,6 +24,7 @@ urlpatterns = [
     path('server-info/', ServerInfoView.as_view(), name='server-info'),
     path('integrations/', include('integrations.urls')),
     path('billing/', include('billing.urls')),
+    path('china/', include('china_ext.urls')),
     # adventures first: it routes visited-regions/sync/, which the visited-regions router would take.
     path('', include('adventures.urls')),
     path('', include('worldtravel.urls')),
