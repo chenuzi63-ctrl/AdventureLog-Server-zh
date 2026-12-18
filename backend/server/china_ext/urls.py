@@ -2,8 +2,23 @@
 
 from django.urls import path
 
+from .maps.views import MapReverseView, MapSearchView
+from .trip_ext.views import TripExtensionBatchView, TripExtensionDetailView
 from .views import health_check
+from .weather.views import PackingTemplatesView, WeatherView
 
 urlpatterns = [
     path('health/', health_check, name='china-health'),
+    path('map/search/', MapSearchView.as_view(), name='china-map-search'),
+    path('map/reverse/', MapReverseView.as_view(), name='china-map-reverse'),
+    path('weather/', WeatherView.as_view(), name='china-weather'),
+    path('packing-templates/', PackingTemplatesView.as_view(), name='china-packing-templates'),
+    path(
+        'trip-ext/<str:kind>/', TripExtensionBatchView.as_view(),
+        name='china-trip-ext-batch',
+    ),
+    path(
+        'trip-ext/<str:kind>/<uuid:object_id>/', TripExtensionDetailView.as_view(),
+        name='china-trip-ext-detail',
+    ),
 ]
