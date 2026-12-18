@@ -1,0 +1,381 @@
+{
+  "meta": {
+    "source": "curated-domestic-v1",
+    "version": "1.0.0",
+    "updated_at": "2026-12-18",
+    "license": "MIT"
+  },
+  "rail_lines": [
+    {
+      "code": "HSR_JINGHU",
+      "name": "京沪高速铁路",
+      "start_city": "北京",
+      "end_city": "上海"
+    },
+    {
+      "code": "HSR_JINGGUANG",
+      "name": "京广高速铁路",
+      "start_city": "北京",
+      "end_city": "广州"
+    },
+    {
+      "code": "HSR_HUKUN",
+      "name": "沪昆高速铁路",
+      "start_city": "上海",
+      "end_city": "昆明"
+    },
+    {
+      "code": "HSR_JINGHA",
+      "name": "京哈高速铁路",
+      "start_city": "北京",
+      "end_city": "哈尔滨"
+    },
+    {
+      "code": "HSR_HADA",
+      "name": "哈大高速铁路",
+      "start_city": "哈尔滨",
+      "end_city": "大连"
+    },
+    {
+      "code": "HSR_LANXIN",
+      "name": "兰新高速铁路",
+      "start_city": "兰州",
+      "end_city": "乌鲁木齐"
+    },
+    {
+      "code": "HSR_XICHENG",
+      "name": "西成高速铁路",
+      "start_city": "西安",
+      "end_city": "成都"
+    },
+    {
+      "code": "HSR_GUIGUANG",
+      "name": "贵广高速铁路",
+      "start_city": "贵阳",
+      "end_city": "广州"
+    },
+    {
+      "code": "HSR_CHENGYU",
+      "name": "成渝高速铁路",
+      "start_city": "成都",
+      "end_city": "重庆"
+    },
+    {
+      "code": "HSR_DAXI",
+      "name": "大西高速铁路",
+      "start_city": "大同",
+      "end_city": "西安"
+    },
+    {
+      "code": "RAIL_ZHONGLAO_DOMESTIC",
+      "name": "中老铁路国内段",
+      "start_city": "昆明",
+      "end_city": "磨憨"
+    },
+    {
+      "code": "HSR_XULAN",
+      "name": "徐兰高速铁路",
+      "start_city": "徐州",
+      "end_city": "兰州"
+    },
+    {
+      "code": "HSR_HEFU",
+      "name": "合福高速铁路",
+      "start_city": "合肥",
+      "end_city": "福州"
+    },
+    {
+      "code": "RAIL_HANGSHEN",
+      "name": "杭深线",
+      "start_city": "杭州",
+      "end_city": "深圳"
+    },
+    {
+      "code": "HSR_HUNING_INTERCITY",
+      "name": "沪宁城际铁路",
+      "start_city": "上海",
+      "end_city": "南京"
+    },
+    {
+      "code": "HSR_NINGHANG",
+      "name": "宁杭高速铁路",
+      "start_city": "南京",
+      "end_city": "杭州"
+    },
+    {
+      "code": "HSR_HANGYONG",
+      "name": "杭甬高速铁路",
+      "start_city": "杭州",
+      "end_city": "宁波"
+    },
+    {
+      "code": "HSR_SHANGHEHANG",
+      "name": "商合杭高速铁路",
+      "start_city": "商丘",
+      "end_city": "杭州"
+    },
+    {
+      "code": "HSR_ZHENGYU",
+      "name": "郑渝高速铁路",
+      "start_city": "郑州",
+      "end_city": "重庆"
+    },
+    {
+      "code": "HSR_JIQING",
+      "name": "济青高速铁路",
+      "start_city": "济南",
+      "end_city": "青岛"
+    },
+    {
+      "code": "HSR_JINGZHANG",
+      "name": "京张城际铁路",
+      "start_city": "北京",
+      "end_city": "张家口"
+    },
+    {
+      "code": "HSR_ZHANGHU",
+      "name": "张呼高速铁路",
+      "start_city": "张家口",
+      "end_city": "呼和浩特"
+    },
+    {
+      "code": "HSR_YINXI",
+      "name": "银西高速铁路",
+      "start_city": "银川",
+      "end_city": "西安"
+    },
+    {
+      "code": "HSR_YINLAN",
+      "name": "银兰高速铁路",
+      "start_city": "银川",
+      "end_city": "兰州"
+    },
+    {
+      "code": "HSR_CHENGGUI",
+      "name": "成贵高速铁路",
+      "start_city": "成都",
+      "end_city": "贵阳"
+    },
+    {
+      "code": "RAIL_NANGUANG",
+      "name": "南广铁路",
+      "start_city": "南宁",
+      "end_city": "广州"
+    },
+    {
+      "code": "HSR_NANKUN",
+      "name": "南昆客运专线",
+      "start_city": "南宁",
+      "end_city": "昆明"
+    },
+    {
+      "code": "HSR_FUXIA",
+      "name": "福厦高速铁路",
+      "start_city": "福州",
+      "end_city": "厦门"
+    },
+    {
+      "code": "HSR_HANGCHANG",
+      "name": "杭昌高速铁路",
+      "start_city": "杭州",
+      "end_city": "南昌"
+    },
+    {
+      "code": "HSR_CHANGGAN",
+      "name": "昌赣高速铁路",
+      "start_city": "南昌",
+      "end_city": "赣州"
+    },
+    {
+      "code": "HSR_GANSHEN",
+      "name": "赣深高速铁路",
+      "start_city": "赣州",
+      "end_city": "深圳"
+    },
+    {
+      "code": "HSR_GUANGSHAN",
+      "name": "广汕高速铁路",
+      "start_city": "广州",
+      "end_city": "汕尾"
+    },
+    {
+      "code": "RAIL_WUJIU",
+      "name": "武九客运专线",
+      "start_city": "武汉",
+      "end_city": "九江"
+    },
+    {
+      "code": "HSR_HANSHI",
+      "name": "汉十高速铁路",
+      "start_city": "武汉",
+      "end_city": "十堰"
+    },
+    {
+      "code": "RAIL_YUGUI",
+      "name": "渝贵铁路",
+      "start_city": "重庆",
+      "end_city": "贵阳"
+    },
+    {
+      "code": "RAIL_CHANGHUN",
+      "name": "长珲城际铁路",
+      "start_city": "长春",
+      "end_city": "珲春"
+    },
+    {
+      "code": "HSR_JINQIN",
+      "name": "津秦高速铁路",
+      "start_city": "天津",
+      "end_city": "秦皇岛"
+    },
+    {
+      "code": "HSR_SHIJI",
+      "name": "石济客运专线",
+      "start_city": "石家庄",
+      "end_city": "济南"
+    },
+    {
+      "code": "HSR_SHENDAN",
+      "name": "沈丹客运专线",
+      "start_city": "沈阳",
+      "end_city": "丹东"
+    }
+  ],
+  "national_roads": [
+    {
+      "code": "G318",
+      "name": "沪聂线",
+      "region_hint": "华东、华中、西南；上海至西藏聂拉木，含川藏南线"
+    },
+    {
+      "code": "G317",
+      "name": "成噶线",
+      "region_hint": "四川、西藏；成都至噶尔，川藏北线"
+    },
+    {
+      "code": "G219",
+      "name": "喀东线",
+      "region_hint": "新疆、西藏、云南、广西；喀纳斯至东兴"
+    },
+    {
+      "code": "G214",
+      "name": "西澜线",
+      "region_hint": "青海、西藏、云南；西宁至澜沧"
+    },
+    {
+      "code": "G109",
+      "name": "京拉线",
+      "region_hint": "华北、西北、青藏高原；北京至拉萨"
+    },
+    {
+      "code": "G312",
+      "name": "沪霍线",
+      "region_hint": "华东、华中、西北；上海至霍尔果斯"
+    },
+    {
+      "code": "G228",
+      "name": "丹东线",
+      "region_hint": "东部及南部沿海；丹东至东兴"
+    },
+    {
+      "code": "G331",
+      "name": "丹阿线",
+      "region_hint": "东北、华北北部、西北沿边地区；丹东至阿勒泰"
+    },
+    {
+      "code": "G213",
+      "name": "策磨线",
+      "region_hint": "内蒙古、甘肃、青海、四川、云南；策克至磨憨"
+    },
+    {
+      "code": "G315",
+      "name": "西吐线",
+      "region_hint": "青海、新疆；西宁至吐尔尕特"
+    },
+    {
+      "code": "G108",
+      "name": "京昆线",
+      "region_hint": "华北、陕西、四川、云南；北京至昆明"
+    },
+    {
+      "code": "G110",
+      "name": "京银线",
+      "region_hint": "北京、河北、内蒙古、宁夏；北京至银川"
+    },
+    {
+      "code": "G201",
+      "name": "鹤大线",
+      "region_hint": "黑龙江、吉林、辽宁；鹤岗至大连"
+    },
+    {
+      "code": "G202",
+      "name": "黑大线",
+      "region_hint": "黑龙江、吉林、辽宁；黑河至大连"
+    },
+    {
+      "code": "G204",
+      "name": "烟沪线",
+      "region_hint": "山东、江苏、上海；烟台至上海"
+    },
+    {
+      "code": "G205",
+      "name": "山深线",
+      "region_hint": "华北、华东、华南；山海关至深圳"
+    },
+    {
+      "code": "G207",
+      "name": "锡海线",
+      "region_hint": "华北、华中、华南；锡林浩特至海安"
+    },
+    {
+      "code": "G210",
+      "name": "满防线",
+      "region_hint": "内蒙古、陕西、四川、重庆、贵州、广西；满都拉至防城港"
+    },
+    {
+      "code": "G212",
+      "name": "兰渝线",
+      "region_hint": "甘肃、四川、重庆；兰州至重庆"
+    },
+    {
+      "code": "G217",
+      "name": "阿塔线",
+      "region_hint": "新疆；阿勒泰至塔什库尔干，含独库公路段"
+    },
+    {
+      "code": "G218",
+      "name": "霍若线",
+      "region_hint": "新疆；霍尔果斯至若羌"
+    },
+    {
+      "code": "G227",
+      "name": "张孟线",
+      "region_hint": "甘肃、青海、四川、云南；张掖至孟连"
+    },
+    {
+      "code": "G301",
+      "name": "绥满线",
+      "region_hint": "黑龙江、内蒙古；绥芬河至满洲里"
+    },
+    {
+      "code": "G310",
+      "name": "连霍线",
+      "region_hint": "华东、华中、西北；连云港至霍尔果斯"
+    },
+    {
+      "code": "G314",
+      "name": "乌红线",
+      "region_hint": "新疆；乌鲁木齐至红其拉甫"
+    },
+    {
+      "code": "G320",
+      "name": "沪瑞线",
+      "region_hint": "上海、浙江、江西、湖南、贵州、云南；上海至瑞丽"
+    },
+    {
+      "code": "G324",
+      "name": "福昆线",
+      "region_hint": "福建、广东、广西、贵州、云南；福州至昆明"
+    }
+  ]
+}
