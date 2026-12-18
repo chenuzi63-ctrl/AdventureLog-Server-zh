@@ -15,7 +15,7 @@ ARG PNPM_VERSION=10.32.1
 
 FROM node:22-bookworm-slim AS node-runtime
 
-FROM cgr.dev/chainguard/node:latest-dev@sha256:54684aac47cea4f3b819370ef6a88d22603c9735208934c235461599af4eab57 AS frontend-build
+FROM cgr.dev/chainguard/node:latest-dev@sha256:44307faa00bb0890a17b55d353330959168808adeec22794117ad61c4e931614 AS frontend-build
 ARG PNPM_VERSION
 USER root
 WORKDIR /app
@@ -74,7 +74,7 @@ RUN python3 manage.py collectstatic --noinput --verbosity 2
 # Production targets
 # ---------------------------------------------------------------------------
 
-FROM cgr.dev/chainguard/node:latest@sha256:efeb9fd6c61fd20b7c634531e0a746d26204bdc2df13e7ea57ab69aad349a900 AS frontend
+FROM cgr.dev/chainguard/node:latest@sha256:7cd060aa046702da869311ee1e03489472f985498a810ccd2bd5d926215ce21c AS frontend
 LABEL org.opencontainers.image.title="AdventureLog Frontend" \
       org.opencontainers.image.description="AdventureLog SvelteKit frontend (SSR)." \
       org.opencontainers.image.source="https://github.com/seanmorley15/AdventureLog" \
