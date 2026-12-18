@@ -15,3 +15,12 @@ docs/GITHUB_COMMENTS.md
 BUGFIX_DOCUMENTATION.md
 .e2e/
 .superpowers/
+
+# --- private repo hardening: never commit local secrets / runtime media ---
+.env.*
+!.env.example
+!.env.advanced.example
+/media/
+backend/server/media/
+backend/server/staticfiles/
+*.dump
