@@ -31,3 +31,41 @@ Every dataset needs a companion `<filename>.meta.json` containing:
 
 The loader should reject missing metadata, unsupported CRS values, malformed
 coordinates, and checksum mismatches before importing a future dataset.
+
+## F3 footprint datasets
+
+- `china_regions.json` contains the 34 province-level records plus a small set of
+  city/district seed centres. Coordinates are WGS-84; no GCJ-02 conversion is
+  applied during import.
+- `scenic_spots.json` contains the initial 5A/4A catalogue. Add curated records
+  to this file and rerun the importer; `code` is the stable idempotency key.
+- `transport_catalog.json` remains the source for rail-line and national-road
+  check-in validation and API listings.
+
+Run the idempotent importer from `backend/server`:
+
+```bash
+python manage.py import_china_static_data
+```
+
+The seed does not pretend to include complete administrative polygons. To enable
+full `ST_Contains` coverage, place a reviewed WGS-84 `FeatureCollection` at
+`china_ext/data/china_regions.geojson`, or pass an explicit path:
+
+```bash
+python manage.py import_china_static_data --regions-geojson /secure/path/china_regions.geojson
+```
+
+Each feature needs `properties.adcode`; `name`, `level`, `parent_adcode`, and
+`center`/`centroid` are used when present. Polygon and MultiPolygon geometries
+are accepted, and a missing centre falls back to the geometry centroid. The
+command updates existing rows by `adcode`, so it can be rerun safely after the
+full GeoJSON replaces the seed-only coverage.
+
+Backfill automatic province/city/district visits from official locations with:
+
+```bash
+python manage.py backfill_china_footprints --batch-size 500
+```
+
+Use `--username <name>` to restrict a run to one official user account.
