@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "source": "core-seed-v1",
+    "version": "1.0.0",
+    "updated_at": "2026-12-19",
+    "license": "MIT",
+    "crs": "WGS84"
+  },
+  "scenic_spots": [
+    {
+      "code": "SC_5A_GUGONG",
+      "name": "故宫博物院",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市东城区",
+      "lon": 116.3970,
+      "lat": 39.9163
+    },
+    {
+      "code": "SC_5A_JIUZHAIGOU",
+      "name": "九寨沟风景名胜区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513200",
+      "region_text": "四川省阿坝藏族羌族自治州九寨沟县",
+      "lon": 103.9186,
+      "lat": 33.2600
+    },
+    {
+      "code": "SC_5A_HUANGSHAN",
+      "name": "黄山风景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341000",
+      "region_text": "安徽省黄山市",
+      "lon": 118.1674,
+      "lat": 30.1350
+    },
+    {
+      "code": "SC_4A_WUHOUCI",
+      "name": "成都武侯祠博物馆",
+      "level": "4A",
+      "province_adcode": "510000",
+      "city_adcode": "510100",
+      "region_text": "四川省成都市武侯区",
+      "lon": 104.0480,
+      "lat": 30.6460
+    },
+    {
+      "code": "SC_4A_DUFU",
+      "name": "成都杜甫草堂博物馆",
+      "level": "4A",
+      "province_adcode": "510000",
+      "city_adcode": "510100",
+      "region_text": "四川省成都市青羊区",
+      "lon": 104.0280,
+      "lat": 30.6600
+    }
+  ]
+}
