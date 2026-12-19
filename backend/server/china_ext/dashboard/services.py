@@ -9,6 +9,9 @@ from django.utils import timezone
 from adventures.access.audience import member_collections_q
 from adventures.models import ChecklistItem, Collection, Lodging, Transportation
 from china_ext.budgets.services import build_budget_payload
+from china_ext.footprints.services import (
+    build_footprint_summary as build_china_footprint_summary,
+)
 from china_ext.trip_ext.models import LocationExtension
 
 SHANGHAI_TZ = ZoneInfo('Asia/Shanghai')
@@ -154,9 +157,16 @@ def build_budget_summary(user, today=None):
 
 
 def build_footprint_summary(user):
-    """Stable zero-valued contract until the F3 footprint service is connected."""
+    """Connect F6 to F3 while preserving the existing home-screen contract."""
+    summary = build_china_footprint_summary(user)
     return {
-        'visited_provinces': 0,
-        'visited_cities': 0,
-        'visited_locations': 0,
+        'visited_provinces': summary['provinces_count'],
+        'visited_cities': summary['cities_count'],
+        'visited_locations': (
+            summary['districts_count']
+            + summary['scenic_5a_count']
+            + summary['scenic_4a_count']
+            + summary['rail_lines_count']
+            + summary['national_roads_count']
+        ),
     }
