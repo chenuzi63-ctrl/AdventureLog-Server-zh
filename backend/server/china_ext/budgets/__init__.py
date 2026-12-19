@@ -1,1 +1,1 @@
-"""Reserved for trip budgets and expense details stored as integer cents."""
+"""China trip budget models and APIs."""
