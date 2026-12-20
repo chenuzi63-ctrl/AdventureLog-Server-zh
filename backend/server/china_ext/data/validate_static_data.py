@@ -2,10 +2,29 @@
 """使用 Python 标准库校验国内静态 JSON 数据。"""
 
 import json
+import math
 import sys
 from pathlib import Path
 
 REQUIRED_META_FIELDS = ("source", "version", "updated_at", "license")
+SCENIC_TEXT_FIELDS = (
+    "code", "name", "level", "province_adcode", "city_adcode", "region_text",
+)
+ORIGINAL_SCENIC_CODES = frozenset({
+    "SC_5A_GUGONG", "SC_5A_JIUZHAIGOU", "SC_5A_HUANGSHAN",
+    "SC_4A_WUHOUCI", "SC_4A_DUFU",
+})
+MAINLAND_PROVINCE_ADCODES = frozenset({
+    "110000", "120000", "130000", "140000", "150000", "210000", "220000",
+    "230000", "310000", "320000", "330000", "340000", "350000", "360000",
+    "370000", "410000", "420000", "430000", "440000", "450000", "460000",
+    "500000", "510000", "520000", "530000", "540000", "610000", "620000",
+    "630000", "640000", "650000",
+})
+REQUIRED_YUNNAN_SCENIC_NAMES = (
+    "石林", "丽江古城", "玉龙雪山", "崇圣寺三塔", "西双版纳热带植物园",
+    "普达措", "火山热海",
+)
 
 
 def is_nonblank_string(value):
@@ -51,6 +70,108 @@ def validate_text_fields(record, fields, location, errors):
     for field in fields:
         if not is_nonblank_string(record.get(field)):
             errors.append("{} 的 {} 必须是非空字符串".format(location, field))
+
+
+def is_finite_number(value):
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+def validate_adcode(value, field, location, errors):
+    if not is_nonblank_string(value):
+        return
+    if len(value) != 6 or not value.isdigit():
+        errors.append("{} 的 {} 必须是 6 位数字：{}".format(location, field, value))
+
+
+def validate_scenic(data, errors):
+    if data is None:
+        return 0, 0, 0
+
+    label = "scenic_spots.json"
+    validate_meta(data, label, errors)
+    meta = data.get("meta")
+    if isinstance(meta, dict) and meta.get("crs") != "WGS84":
+        errors.append("{} meta.crs 必须是 WGS84".format(label))
+
+    rows = data.get("scenic_spots")
+    if not isinstance(rows, list):
+        errors.append("{} scenic_spots 必须是数组".format(label))
+        return 0, 0, 0
+
+    seen_codes = set()
+    provinces_5a = set()
+    yunnan_names = []
+    scenic_5a_count = 0
+    for index, row in enumerate(rows):
+        location = "{} scenic_spots[{}]".format(label, index)
+        if not isinstance(row, dict):
+            errors.append("{} 必须是对象".format(location))
+            continue
+
+        validate_text_fields(row, SCENIC_TEXT_FIELDS, location, errors)
+        code = row.get("code")
+        if is_nonblank_string(code):
+            if code in seen_codes:
+                errors.append("{} 景区 code 重复：{}".format(label, code))
+            seen_codes.add(code)
+
+        level = row.get("level")
+        if is_nonblank_string(level) and level not in {"4A", "5A"}:
+            errors.append("{} 的 level 仅允许 4A 或 5A".format(location))
+
+        province_adcode = row.get("province_adcode")
+        city_adcode = row.get("city_adcode")
+        validate_adcode(province_adcode, "province_adcode", location, errors)
+        validate_adcode(city_adcode, "city_adcode", location, errors)
+        if (
+            is_nonblank_string(province_adcode)
+            and len(province_adcode) == 6
+            and province_adcode not in MAINLAND_PROVINCE_ADCODES
+        ):
+            errors.append("{} 的省级 adcode 无效：{}".format(location, province_adcode))
+        if (
+            is_nonblank_string(province_adcode)
+            and is_nonblank_string(city_adcode)
+            and len(province_adcode) == 6
+            and len(city_adcode) == 6
+            and province_adcode[:2] != city_adcode[:2]
+        ):
+            errors.append("{} 的省市 adcode 前缀不一致".format(location))
+
+        lon = row.get("lon")
+        lat = row.get("lat")
+        if not is_finite_number(lon) or not 73.5 <= lon <= 135.1:
+            errors.append("{} 的 lon 非法：{}".format(location, lon))
+        if not is_finite_number(lat) or not 18.1 <= lat <= 53.6:
+            errors.append("{} 的 lat 非法：{}".format(location, lat))
+
+        if level == "5A":
+            scenic_5a_count += 1
+            provinces_5a.add(province_adcode)
+            if province_adcode == "530000":
+                yunnan_names.append(row.get("name") or "")
+
+    missing_seed_codes = ORIGINAL_SCENIC_CODES - seen_codes
+    if missing_seed_codes:
+        errors.append("{} 缺少既有种子 code：{}".format(
+            label, ", ".join(sorted(missing_seed_codes)),
+        ))
+    if scenic_5a_count < 150:
+        errors.append("5A 景区至少需要 150 条，当前为 {}".format(scenic_5a_count))
+    missing_provinces = MAINLAND_PROVINCE_ADCODES - provinces_5a
+    if missing_provinces:
+        errors.append("5A 景区缺少省级覆盖：{}".format(
+            ", ".join(sorted(missing_provinces)),
+        ))
+    for required_name in REQUIRED_YUNNAN_SCENIC_NAMES:
+        if not any(required_name in name for name in yunnan_names):
+            errors.append("云南省缺少重点 5A 景区：{}".format(required_name))
+
+    return len(rows), scenic_5a_count, len(provinces_5a)
 
 
 def validate_packing(data, errors):
@@ -188,14 +309,19 @@ def main():
     base_dir = Path(__file__).resolve().parent
     errors = []
     packing = load_json(base_dir / "packing_templates.json", errors)
+    scenic = load_json(base_dir / "scenic_spots.json", errors)
     transport = load_json(base_dir / "transport_catalog.json", errors)
 
     template_count, item_total = validate_packing(packing, errors)
+    scenic_count, scenic_5a_count, scenic_province_count = validate_scenic(scenic, errors)
     rail_count, road_count = validate_transport(transport, errors)
 
     print("========== 静态数据校验摘要 ==========")
     print("模板数：{}".format(template_count))
     print("清单条目总数：{}".format(item_total))
+    print("景区总数：{}".format(scenic_count))
+    print("5A 景区数：{}".format(scenic_5a_count))
+    print("5A 省级覆盖数：{}".format(scenic_province_count))
     print("高铁线路数：{}".format(rail_count))
     print("国道数：{}".format(road_count))
     print("错误数：{}".format(len(errors)))
