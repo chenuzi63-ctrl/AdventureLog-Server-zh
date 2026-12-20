@@ -102,9 +102,15 @@ class HomeDashboardApiTests(APITestCase):
             'is_over_budget': False,
         })
         self.assertEqual(payload['footprint_summary'], {
-            'visited_provinces': 0,
-            'visited_cities': 0,
-            'visited_locations': 0,
+            'provinces_count': 0,
+            'provinces_total': 34,
+            'cities_count': 0,
+            'districts_count': 0,
+            'scenic_5a_count': 0,
+            'scenic_4a_count': 0,
+            'rail_lines_count': 0,
+            'national_roads_count': 0,
+            'province_adcodes': [],
         })
         self.assertTrue(payload['generated_at'].endswith('+08:00'))
 
