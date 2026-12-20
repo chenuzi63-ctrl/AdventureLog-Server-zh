@@ -1,9 +1,15 @@
 import os
+import threading
+import time
 from unittest.mock import patch
 
+import requests
 from django.core.cache import cache
 from rest_framework.test import APITestCase
 
+from china_ext.regions.models import ChinaRegion
+from china_ext.regions.services import make_wgs84_point
+from china_ext.weather import services as weather_services
 from users.models import CustomUser
 from .mocks import json_response
 
@@ -82,7 +88,18 @@ class WeatherApiTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['fallback_used'])
-        self.assertEqual([call.args[2] for call in cache_set.call_args_list], [1800, 10800])
+        self.assertFalse(response.json()['stale'])
+        weather_sets = [
+            call for call in cache_set.call_args_list
+            if isinstance(call.args[0], str) and call.args[0].startswith('china:weather:')
+        ]
+        fresh_timeouts = [
+            call.args[2] for call in weather_sets
+            if call.args[2] in (1800, 10800)
+        ]
+        stale_timeouts = [call.args[2] for call in weather_sets if call.args[2] == 604800]
+        self.assertEqual(fresh_timeouts, [1800, 10800])
+        self.assertEqual(len(stale_timeouts), 2, 'live and forecast each keep a 7-day stale copy')
 
     @patch('china_ext.utils.http.requests.get')
     def test_empty_district_and_parent_fall_back_to_city_name(self, get):
@@ -122,6 +139,129 @@ class WeatherApiTests(APITestCase):
         self.assertEqual(response.status_code, 503)
         self.assertNotIn('AMAP_API_KEY', response.content.decode())
         get.assert_not_called()
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_expired_fresh_entry_falls_back_to_stale_when_upstream_fails(self, get):
+        def route(*args, **kwargs):
+            if kwargs['params']['extensions'] == 'base':
+                return json_response({'status': '1', 'lives': [live()]})
+            return json_response({'status': '1', 'forecasts': [forecast()]})
+
+        get.side_effect = route
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            first = self.client.get('/api/china/weather/', {'adcode': '530400'})
+            self.assertEqual(first.status_code, 200)
+            self.assertFalse(first.json()['stale'])
+            first_updated_at = first.json()['updated_at']
+
+            cache.delete(weather_services._cache_key('live', '530400'))
+            cache.delete(weather_services._cache_key('forecast', '530400'))
+            get.side_effect = requests.Timeout('mock timeout')
+
+            second = self.client.get('/api/china/weather/', {'adcode': '530400'})
+
+        self.assertEqual(second.status_code, 200, second.content)
+        payload = second.json()
+        self.assertTrue(payload['stale'])
+        self.assertEqual(payload['updated_at'], first_updated_at)
+        self.assertEqual(payload['live']['temperature_c'], 16)
+        self.assertEqual(payload['forecasts'][0]['high_c'], 20)
+        self.assertEqual(get.call_count, 4, 'both fresh entries expired, both upstream calls failed')
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_upstream_failure_without_stale_returns_503_and_backs_off(self, get):
+        get.side_effect = requests.Timeout('mock timeout')
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            first = self.client.get('/api/china/weather/', {'adcode': '530400'})
+            second = self.client.get('/api/china/weather/', {'adcode': '530400'})
+
+        self.assertEqual(first.status_code, 503)
+        self.assertEqual(second.status_code, 503)
+        self.assertEqual(get.call_count, 1, 'failure backoff must suppress immediate retries')
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_concurrent_requests_coalesce_into_single_upstream_round(self, get):
+        def slow_route(*args, **kwargs):
+            time.sleep(0.15)
+            if kwargs['params']['extensions'] == 'base':
+                return json_response({'status': '1', 'lives': [live()]})
+            return json_response({'status': '1', 'forecasts': [forecast()]})
+
+        get.side_effect = slow_route
+        results = []
+        errors = []
+        barrier = threading.Barrier(5)
+
+        def worker():
+            try:
+                barrier.wait(timeout=5)
+                results.append(weather_services.get_weather(adcode='530400'))
+            except Exception as exc:  # pragma: no cover - surfaced by assertion
+                errors.append(exc)
+
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            threads = [threading.Thread(target=worker) for _ in range(5)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=15)
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(results), 5)
+        self.assertTrue(all(result['live']['temperature_c'] == 16 for result in results))
+        self.assertEqual(get.call_count, 2, 'five concurrent requests share one base + one all call')
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_city_name_uses_local_region_table_before_upstream_and_caches_resolution(self, get):
+        ChinaRegion.objects.create(
+            adcode='530400', name='玉溪市', level=ChinaRegion.Level.CITY,
+            parent_adcode='530000', center=make_wgs84_point(102.54, 24.35),
+        )
+
+        def route(*args, **kwargs):
+            self.assertEqual(kwargs['params']['city'], '530400')
+            if kwargs['params']['extensions'] == 'base':
+                return json_response({'status': '1', 'lives': [live()]})
+            return json_response({'status': '1', 'forecasts': [forecast()]})
+
+        get.side_effect = route
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            with patch('china_ext.weather.services.cache.set', wraps=cache.set) as cache_set:
+                first = self.client.get('/api/china/weather/', {'city': '玉溪市'})
+                second = self.client.get('/api/china/weather/', {'city': '玉溪市'})
+
+        self.assertEqual(first.status_code, 200, first.content)
+        self.assertEqual(second.status_code, 200, second.content)
+        self.assertEqual(first.json()['resolved_adcode'], '530400')
+        self.assertEqual(get.call_count, 2, 'second request must be served from cache')
+        resolution_sets = [
+            call for call in cache_set.call_args_list
+            if call.args[2] == 7 * 24 * 60 * 60 and call.args[1] == '530400'
+        ]
+        self.assertTrue(resolution_sets, 'city -> adcode resolution must be cached for 7 days')
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_learned_city_adcode_is_reused_for_seven_days(self, get):
+        def route(*args, **kwargs):
+            self.assertIn(kwargs['params']['city'], ('玉溪市', '530400'))
+            if kwargs['params']['extensions'] == 'base':
+                return json_response({'status': '1', 'lives': [live()]})
+            return json_response({'status': '1', 'forecasts': [forecast()]})
+
+        get.side_effect = route
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            first = self.client.get('/api/china/weather/', {'city': '玉溪市'})
+            self.assertEqual(first.status_code, 200, first.content)
+            # Fresh weather entries expire, but the learned adcode mapping survives.
+            cache.delete(weather_services._cache_key('live', '玉溪市'))
+            cache.delete(weather_services._cache_key('forecast', '玉溪市'))
+            second = self.client.get('/api/china/weather/', {'city': '玉溪市'})
+
+        self.assertEqual(second.status_code, 200, second.content)
+        self.assertEqual(second.json()['resolved_adcode'], '530400')
+        identifiers = [call.kwargs['params']['city'] for call in get.call_args_list]
+        self.assertEqual(identifiers[:2], ['玉溪市', '玉溪市'])
+        self.assertEqual(identifiers[2:], ['530400', '530400'])
 
     def test_packing_templates_return_validated_static_asset(self):
         response = self.client.get('/api/china/packing-templates/')

@@ -1,5 +1,9 @@
 """Place search and reverse geocoding with WGS-84 as the public contract."""
 
+import hashlib
+
+from django.core.cache import cache
+
 from china_ext.utils.coord_transform import gcj02_to_wgs84, wgs84_to_gcj02
 from china_ext.utils.http import UpstreamError, amap_api_key, get_upstream_json
 
@@ -9,6 +13,8 @@ OSM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search'
 OSM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse'
 SEARCH_FALLBACK_MESSAGE = '高德搜索暂不可用，已自动切换至备用数据源'
 REVERSE_FALLBACK_MESSAGE = '高德逆地理暂不可用，已自动切换至备用数据源'
+REVERSE_CACHE_SECONDS = 7 * 24 * 60 * 60
+REVERSE_CACHE_PRECISION = 4
 
 
 def _text(value):
@@ -227,8 +233,31 @@ def _osm_reverse(lat, lon):
     }
 
 
+def _reverse_cache_key(lat, lon):
+    rounded = f'{float(lat):.{REVERSE_CACHE_PRECISION}f},{float(lon):.{REVERSE_CACHE_PRECISION}f}'
+    digest = hashlib.sha256(rounded.encode('utf-8')).hexdigest()
+    return f'china:map:reverse:{digest}'
+
+
 def reverse_geocode(lat, lon):
+    """Resolve coordinates to an address, caching successful AMap answers for 7 days.
+
+    Only healthy AMap results are cached; an OSM fallback result is returned as
+    usual but never pinned, so the next request retries AMap first.
+    """
+    key = _reverse_cache_key(lat, lon)
+    cached = cache.get(key)
+    if isinstance(cached, dict) and cached.get('provider') == 'amap':
+        result = dict(cached)
+        result['lat'] = lat
+        result['lon'] = lon
+        return result
     try:
-        return _amap_reverse(lat, lon)
+        result = _amap_reverse(lat, lon)
     except UpstreamError:
         return _osm_reverse(lat, lon)
+    try:
+        cache.set(key, result, REVERSE_CACHE_SECONDS)
+    except Exception:
+        pass
+    return result

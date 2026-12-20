@@ -2,6 +2,7 @@ import os
 from unittest.mock import patch
 
 import requests
+from django.core.cache import cache
 from rest_framework.test import APITestCase
 
 from users.models import CustomUser
@@ -10,6 +11,8 @@ from .mocks import json_response
 
 class MapApiTests(APITestCase):
     def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
         self.user = CustomUser.objects.create_user(
             username='map-owner', email='map-owner@example.com', password='test-password-123'
         )
@@ -127,6 +130,63 @@ class MapApiTests(APITestCase):
         self.assertEqual(payload['message'], '高德逆地理暂不可用，已自动切换至备用数据源')
         self.assertEqual(payload['street'], '玉兴路')
         self.assertEqual((payload['lat'], payload['lon']), (24.35123, 102.54891))
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_reverse_geocode_caches_amap_result_for_seven_days(self, get):
+        get.return_value = json_response({
+            'status': '1',
+            'regeocode': {
+                'formattedAddress': '云南省玉溪市红塔区玉兴路街道',
+                'addressComponent': {
+                    'province': '云南省', 'city': '玉溪市', 'district': '红塔区',
+                    'township': '玉兴路街道', 'adcode': '530402',
+                },
+            },
+        })
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            with patch('china_ext.maps.services.cache.set', wraps=cache.set) as cache_set:
+                first = self.client.get('/api/china/map/reverse/', {'lat': 24.35123, 'lon': 102.54891})
+                second = self.client.get('/api/china/map/reverse/', {'lat': 24.35123, 'lon': 102.54891})
+                other = self.client.get('/api/china/map/reverse/', {'lat': 24.36000, 'lon': 102.56000})
+
+        self.assertEqual(first.status_code, 200, first.content)
+        self.assertEqual(second.status_code, 200, second.content)
+        self.assertEqual(other.status_code, 200, other.content)
+        self.assertEqual(get.call_count, 2, 'repeated coordinates reuse the cached address; new ones do not')
+        self.assertEqual(first.json()['adcode'], second.json()['adcode'])
+        ttl = 7 * 24 * 60 * 60
+        self.assertTrue(
+            any(call.args[2] == ttl for call in cache_set.call_args_list),
+            'reverse geocode result must be cached for 7 days',
+        )
+
+    @patch('china_ext.utils.http.requests.get')
+    def test_reverse_osm_fallback_is_not_pinned_in_cache(self, get):
+        get.side_effect = [
+            requests.Timeout('mock timeout'),
+            json_response({
+                'display_name': '云南省玉溪市红塔区玉兴路',
+                'address': {'state': '云南省', 'city': '玉溪市', 'district': '红塔区', 'road': '玉兴路'},
+            }),
+            json_response({
+                'status': '1',
+                'regeocode': {
+                    'formattedAddress': '云南省玉溪市红塔区玉兴路街道',
+                    'addressComponent': {
+                        'province': '云南省', 'city': '玉溪市', 'district': '红塔区',
+                        'township': '玉兴路街道', 'adcode': '530402',
+                    },
+                },
+            }),
+        ]
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            first = self.client.get('/api/china/map/reverse/', {'lat': 24.35123, 'lon': 102.54891})
+            second = self.client.get('/api/china/map/reverse/', {'lat': 24.35123, 'lon': 102.54891})
+
+        self.assertEqual(first.json()['provider'], 'osm')
+        self.assertTrue(first.json()['degraded'])
+        self.assertEqual(second.json()['provider'], 'amap')
+        self.assertFalse(second.json()['degraded'])
 
     @patch('china_ext.utils.http.requests.get')
     def test_both_providers_failing_returns_sanitized_503(self, get):
