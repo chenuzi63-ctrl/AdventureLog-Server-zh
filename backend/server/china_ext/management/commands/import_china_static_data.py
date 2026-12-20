@@ -132,6 +132,8 @@ class Command(BaseCommand):
                 geom = MultiPolygon(geom, srid=4326)
             if geom.geom_type != 'MultiPolygon':
                 raise CommandError(f'{adcode} 的 geometry 必须是 Polygon 或 MultiPolygon。')
+            if geom.empty or not geom.valid:
+                raise CommandError(f'{adcode} 的几何拓扑无效：{geom.valid_reason}')
             geom.srid = 4326
             existing = ChinaRegion.objects.filter(adcode=adcode).first()
             level = properties.get('level') or (existing.level if existing else _infer_level(adcode))

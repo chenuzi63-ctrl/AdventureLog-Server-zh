@@ -1,0 +1,11 @@
+{
+  "name": "china_regions",
+  "version": "areas_v3-2026-12-20",
+  "source": "DataV.GeoAtlas / AMap Open Platform",
+  "source_url": "https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json",
+  "license": "AMap Open Platform service terms: https://lbs.amap.com/api/terms/",
+  "updated_at": "2026-12-20",
+  "crs": "WGS84",
+  "checksum_sha256": "205598ba8bc6d985a5f1a7cf0a3f758cafa193d8106b17702bf80fff6d18bd9a",
+  "notes": "34 province-level features. Source GCJ-02 coordinates were iteratively converted to WGS-84 with china_ext.utils.coord_transform.gcj02_to_wgs84, rounded to 6 decimal places, and consecutive duplicate vertices removed. Seed WGS-84 centres are retained. Retrieved and normalized on 2026-12-20. Invalid source rings were repaired with GEOS buffer(0)."
+}

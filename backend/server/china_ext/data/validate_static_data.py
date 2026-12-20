@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """使用 Python 标准库校验国内静态 JSON 数据。"""
 
+import hashlib
 import json
 import math
 import sys
 from pathlib import Path
 
 REQUIRED_META_FIELDS = ("source", "version", "updated_at", "license")
+REQUIRED_REGION_META_FIELDS = REQUIRED_META_FIELDS + (
+    "name", "source_url", "crs", "checksum_sha256",
+)
 SCENIC_TEXT_FIELDS = (
     "code", "name", "level", "province_adcode", "city_adcode", "region_text",
 )
@@ -21,6 +25,9 @@ MAINLAND_PROVINCE_ADCODES = frozenset({
     "500000", "510000", "520000", "530000", "540000", "610000", "620000",
     "630000", "640000", "650000",
 })
+PROVINCE_ADCODES = MAINLAND_PROVINCE_ADCODES | {
+    "710000", "810000", "820000",
+}
 REQUIRED_YUNNAN_SCENIC_NAMES = (
     "石林", "丽江古城", "玉龙雪山", "崇圣寺三塔", "西双版纳热带植物园",
     "普达措", "火山热海",
@@ -305,16 +312,149 @@ def validate_transport(data, errors):
     return rail_count, road_count
 
 
+def validate_region_position(position, location, errors):
+    if not isinstance(position, list) or len(position) < 2:
+        errors.append("{} 必须是 [lon, lat] 坐标数组".format(location))
+        return False
+    lon, lat = position[:2]
+    if not is_finite_number(lon) or not -180 <= lon <= 180:
+        errors.append("{} 的 WGS-84 经度非法：{}".format(location, lon))
+        return False
+    if not is_finite_number(lat) or not -90 <= lat <= 90:
+        errors.append("{} 的 WGS-84 纬度非法：{}".format(location, lat))
+        return False
+    return True
+
+
+def validate_region_ring(ring, location, errors):
+    if not isinstance(ring, list) or len(ring) < 4:
+        errors.append("{} 必须是至少含 4 个坐标的闭合环".format(location))
+        return
+    positions_valid = True
+    for index, position in enumerate(ring):
+        positions_valid = validate_region_position(
+            position, "{}[{}]".format(location, index), errors,
+        ) and positions_valid
+    if positions_valid and ring[0][:2] != ring[-1][:2]:
+        errors.append("{} 未闭合".format(location))
+
+
+def validate_region_polygon(polygon, location, errors):
+    if not isinstance(polygon, list) or not polygon:
+        errors.append("{} 必须是非空环数组".format(location))
+        return
+    for index, ring in enumerate(polygon):
+        validate_region_ring(ring, "{} ring[{}]".format(location, index), errors)
+
+
+def validate_region_polygons(data, errors):
+    """Validate the bundled 34-province WGS-84 GeoJSON using only the stdlib."""
+    if data is None:
+        return 0
+
+    label = "china_regions.geojson"
+    features = data.get("features")
+    if data.get("type") != "FeatureCollection" or not isinstance(features, list):
+        errors.append("{} 必须是包含 features 数组的 FeatureCollection".format(label))
+        return 0
+
+    seen_adcodes = set()
+    for index, feature in enumerate(features):
+        location = "{} features[{}]".format(label, index)
+        if not isinstance(feature, dict):
+            errors.append("{} 必须是对象".format(location))
+            continue
+        properties = feature.get("properties")
+        if not isinstance(properties, dict):
+            errors.append("{} 缺少对象字段 properties".format(location))
+            continue
+        validate_text_fields(properties, ("adcode", "name", "level"), location, errors)
+        adcode = properties.get("adcode")
+        validate_adcode(adcode, "adcode", location, errors)
+        if properties.get("level") != "province":
+            errors.append("{} 的 level 必须是 province".format(location))
+        if is_nonblank_string(adcode):
+            if adcode in seen_adcodes:
+                errors.append("{} 省级 adcode 重复：{}".format(label, adcode))
+            seen_adcodes.add(adcode)
+        if "center" in properties:
+            validate_region_position(
+                properties["center"], "{} properties.center".format(location), errors,
+            )
+
+        geometry = feature.get("geometry")
+        if not isinstance(geometry, dict):
+            errors.append("{} 缺少对象字段 geometry".format(location))
+            continue
+        geometry_type = geometry.get("type")
+        coordinates = geometry.get("coordinates")
+        if geometry_type == "Polygon":
+            validate_region_polygon(
+                coordinates, "{} geometry".format(location), errors,
+            )
+        elif geometry_type == "MultiPolygon":
+            if not isinstance(coordinates, list) or not coordinates:
+                errors.append("{} geometry.coordinates 必须是非空数组".format(location))
+                continue
+            for polygon_index, polygon in enumerate(coordinates):
+                validate_region_polygon(
+                    polygon,
+                    "{} geometry polygon[{}]".format(location, polygon_index),
+                    errors,
+                )
+        else:
+            errors.append("{} geometry 必须是 Polygon 或 MultiPolygon".format(location))
+
+    missing = PROVINCE_ADCODES - seen_adcodes
+    unexpected = seen_adcodes - PROVINCE_ADCODES
+    if missing:
+        errors.append("{} 缺少省级覆盖：{}".format(label, ", ".join(sorted(missing))))
+    if unexpected:
+        errors.append("{} 含未知省级 adcode：{}".format(
+            label, ", ".join(sorted(unexpected)),
+        ))
+    if len(features) != 34:
+        errors.append("{} 应包含 34 个省级 feature，当前为 {}".format(label, len(features)))
+    return len(features)
+
+
+def validate_region_polygon_meta(data, dataset_path, errors):
+    if data is None:
+        return
+    label = "china_regions.geojson.meta.json"
+    for field in REQUIRED_REGION_META_FIELDS:
+        if not is_nonblank_string(data.get(field)):
+            errors.append("{} {} 必须是非空字符串".format(label, field))
+    if data.get("crs") != "WGS84":
+        errors.append("{} crs 必须是 WGS84".format(label))
+    checksum = data.get("checksum_sha256")
+    if is_nonblank_string(checksum):
+        try:
+            actual = hashlib.sha256(dataset_path.read_bytes()).hexdigest()
+        except OSError as exc:
+            errors.append("{} 无法读取数据文件：{}".format(label, exc))
+        else:
+            if checksum != actual:
+                errors.append("{} checksum_sha256 与数据文件不匹配".format(label))
+
+
 def main():
     base_dir = Path(__file__).resolve().parent
     errors = []
     packing = load_json(base_dir / "packing_templates.json", errors)
     scenic = load_json(base_dir / "scenic_spots.json", errors)
     transport = load_json(base_dir / "transport_catalog.json", errors)
+    region_geojson_path = base_dir / "china_regions.geojson"
+    region_polygons = load_json(region_geojson_path, errors)
+    region_polygon_meta = load_json(
+        base_dir / "china_regions.geojson.meta.json", errors,
+    )
 
     template_count, item_total = validate_packing(packing, errors)
     scenic_count, scenic_5a_count, scenic_province_count = validate_scenic(scenic, errors)
     rail_count, road_count = validate_transport(transport, errors)
+    region_polygon_count = validate_region_polygons(region_polygons, errors)
+    validate_region_polygon_meta(region_polygon_meta, region_geojson_path, errors)
 
     print("========== 静态数据校验摘要 ==========")
     print("模板数：{}".format(template_count))
@@ -322,6 +462,7 @@ def main():
     print("景区总数：{}".format(scenic_count))
     print("5A 景区数：{}".format(scenic_5a_count))
     print("5A 省级覆盖数：{}".format(scenic_province_count))
+    print("省界多边形数：{}".format(region_polygon_count))
     print("高铁线路数：{}".format(rail_count))
     print("国道数：{}".format(road_count))
     print("错误数：{}".format(len(errors)))
