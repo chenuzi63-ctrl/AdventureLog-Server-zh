@@ -260,13 +260,13 @@ class FootprintApiTests(APITestCase):
         self.client.post(CHECK_IN_URL, {
             'kind': 'scenic', 'target_code': 'SC5A', 'visited_date': '2026-01-02',
         }, format='json')
+        summary_response = self.client.get(SUMMARY_URL)
+        self.assertEqual(summary_response.status_code, 200, summary_response.content)
         response = self.client.get(DASHBOARD_URL)
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json()['footprint_summary'], {
-            'visited_provinces': 1,
-            'visited_cities': 1,
-            'visited_locations': 2,
-        })
+        dashboard_summary = response.json()['footprint_summary']
+        self.assertEqual(dashboard_summary, summary_response.json())
+        self.assertEqual(dashboard_summary['districts_count'], 1)
 
     def test_all_footprint_endpoints_require_authentication(self):
         self.client.force_authenticate(None)
