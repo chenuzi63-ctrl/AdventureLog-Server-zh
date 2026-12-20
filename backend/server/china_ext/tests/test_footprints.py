@@ -313,16 +313,30 @@ class FootprintBackfillTests(TestCase):
 
 class ChinaStaticDataImportTests(TestCase):
     def test_core_seed_import_is_idempotent(self):
+        scenic_path = Path(__file__).resolve().parents[1] / 'data' / 'scenic_spots.json'
+        with scenic_path.open(encoding='utf-8') as source:
+            expected_spots = len(json.load(source)['scenic_spots'])
+
         call_command('import_china_static_data', stdout=StringIO())
         regions = ChinaRegion.objects.count()
         spots = ScenicSpot.objects.count()
+        imported_codes = set(ScenicSpot.objects.values_list('code', flat=True))
         self.assertEqual(
             ChinaRegion.objects.filter(level='province').count(), 34,
         )
-        self.assertGreaterEqual(spots, 5)
+        self.assertEqual(spots, expected_spots)
+        self.assertGreaterEqual(ScenicSpot.objects.filter(level='5A').count(), 150)
+        self.assertEqual(
+            ScenicSpot.objects.filter(level='5A').values('province_adcode')
+            .distinct().count(),
+            31,
+        )
         call_command('import_china_static_data', stdout=StringIO())
         self.assertEqual(ChinaRegion.objects.count(), regions)
         self.assertEqual(ScenicSpot.objects.count(), spots)
+        self.assertEqual(
+            set(ScenicSpot.objects.values_list('code', flat=True)), imported_codes,
+        )
 
     def test_geojson_replacement_updates_polygon_by_adcode(self):
         feature = {

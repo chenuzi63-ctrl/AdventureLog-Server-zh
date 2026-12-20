@@ -1,12 +1,105 @@
 {
   "meta": {
-    "source": "core-seed-v1",
-    "version": "1.0.0",
-    "updated_at": "2026-12-19",
-    "license": "MIT",
-    "crs": "WGS84"
+    "source": "文化和旅游部国家5A级旅游景区名录；World Heritage Travel Guide",
+    "version": "2.0.0",
+    "updated_at": "2026-12-20",
+    "license": "CC BY-SA 4.0；OpenStreetMap 衍生数据适用 ODbL 1.0",
+    "crs": "WGS84",
+    "sources": [
+      {
+        "name": "文化和旅游部国家5A级旅游景区名录",
+        "url": "https://sjfw.mct.gov.cn/site/dataservice/rural?type=10"
+      },
+      {
+        "name": "World Heritage Travel Guide data/china.json",
+        "url": "https://github.com/yanqingwang/world-heritage-travel-guide",
+        "license": "见项目 NOTICE.md；Wikidata CC0、Wikipedia CC BY-SA 4.0、OpenStreetMap ODbL 1.0"
+      }
+    ],
+    "attribution": "文化和旅游部；World Heritage Travel Guide；Wikidata；Wikipedia；OpenStreetMap contributors",
+    "notes": "359条5A景区及2条既有4A种子；仅使用名称、行政区、代表点坐标等事实字段，保留原有5条种子code。"
   },
   "scenic_spots": [
+    {
+      "code": "SC_5A_CN_1208",
+      "name": "圆明园遗址公园景区",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市海淀区中关村北大街与荷清路交汇处附近",
+      "lon": 116.324617,
+      "lat": 40.018514
+    },
+    {
+      "code": "SC_5A_CN_1218",
+      "name": "北京奥林匹克公园",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市朝阳区北辰东路15号",
+      "lon": 116.399206,
+      "lat": 39.999245
+    },
+    {
+      "code": "SC_5A_CN_1225",
+      "name": "恭王府景区",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市西城区什刹海街道柳荫街甲14号",
+      "lon": 116.392385,
+      "lat": 39.942003
+    },
+    {
+      "code": "SC_5A_CN_1231",
+      "name": "明十三陵景区",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市昌平区十三陵镇",
+      "lon": 116.231846,
+      "lat": 40.263544
+    },
+    {
+      "code": "SC_5A_CN_1242",
+      "name": "八达岭—慕田峪长城旅游区",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市延庆区八达岭镇       北京市怀柔区渤海镇慕田峪村",
+      "lon": 115.984491,
+      "lat": 40.367951
+    },
+    {
+      "code": "SC_5A_CN_1266",
+      "name": "颐和园",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市海淀区新建宫门路19号",
+      "lon": 116.287499,
+      "lat": 40.004215
+    },
+    {
+      "code": "SC_5A_CN_1275",
+      "name": "天坛公园",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市东城区天坛街道天坛东里甲1号",
+      "lon": 116.428525,
+      "lat": 39.885038
+    },
+    {
+      "code": "SC_5A_CN_26427",
+      "name": "北京（通州）大运河文化旅游景区",
+      "level": "5A",
+      "province_adcode": "110000",
+      "city_adcode": "110100",
+      "region_text": "北京市通州区通州新城北运河两侧",
+      "lon": 116.674039,
+      "lat": 39.920145
+    },
     {
       "code": "SC_5A_GUGONG",
       "name": "故宫博物院",
@@ -14,18 +107,1178 @@
       "province_adcode": "110000",
       "city_adcode": "110100",
       "region_text": "北京市东城区",
-      "lon": 116.3970,
+      "lon": 116.397,
       "lat": 39.9163
     },
     {
-      "code": "SC_5A_JIUZHAIGOU",
-      "name": "九寨沟风景名胜区",
+      "code": "SC_5A_CN_1295",
+      "name": "盘山风景名胜区",
       "level": "5A",
-      "province_adcode": "510000",
-      "city_adcode": "513200",
-      "region_text": "四川省阿坝藏族羌族自治州九寨沟县",
-      "lon": 103.9186,
-      "lat": 33.2600
+      "province_adcode": "120000",
+      "city_adcode": "120100",
+      "region_text": "天津市蓟州区近郊官庄镇莲花岭村",
+      "lon": 117.296592,
+      "lat": 40.095194
+    },
+    {
+      "code": "SC_5A_CN_1304",
+      "name": "天津古文化街旅游区（津门故里）",
+      "level": "5A",
+      "province_adcode": "120000",
+      "city_adcode": "120100",
+      "region_text": "天津市南开区鼓楼街道",
+      "lon": 117.182192,
+      "lat": 39.148444
+    },
+    {
+      "code": "SC_5A_CN_1436",
+      "name": "石家庄市西柏坡景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130100",
+      "region_text": "石家庄市平山县西柏坡镇",
+      "lon": 113.950648,
+      "lat": 38.345935
+    },
+    {
+      "code": "SC_5A_CN_1434",
+      "name": "唐山市清东陵景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130200",
+      "region_text": "唐山市遵化市东陵满族乡",
+      "lon": 117.726881,
+      "lat": 40.041526
+    },
+    {
+      "code": "SC_5A_CN_26428",
+      "name": "唐山市南湖·开滦旅游景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130200",
+      "region_text": "河北省唐山市从交叉口",
+      "lon": 118.168681,
+      "lat": 39.605971
+    },
+    {
+      "code": "SC_5A_CN_1428",
+      "name": "秦皇岛市山海关景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130300",
+      "region_text": "秦皇岛市山海关区南大街与关城南路交汇处西北",
+      "lon": 119.741096,
+      "lat": 40.052546
+    },
+    {
+      "code": "SC_5A_CN_1431",
+      "name": "邯郸市广府古城景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130400",
+      "region_text": "邯郸市永年区广府镇南大街",
+      "lon": 114.736727,
+      "lat": 36.707347
+    },
+    {
+      "code": "SC_5A_CN_1432",
+      "name": "邯郸市娲皇宫景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130400",
+      "region_text": "邯郸市涉县索堡镇",
+      "lon": 113.614932,
+      "lat": 36.63978
+    },
+    {
+      "code": "SC_5A_CN_1426",
+      "name": "保定市清西陵景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130600",
+      "region_text": "保定市易县西陵镇",
+      "lon": 115.361948,
+      "lat": 39.370705
+    },
+    {
+      "code": "SC_5A_CN_1430",
+      "name": "保定市白石山景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130600",
+      "region_text": "保定市涞源县白石山镇",
+      "lon": 114.722083,
+      "lat": 39.242194
+    },
+    {
+      "code": "SC_5A_CN_1438",
+      "name": "保定市野三坡景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130600",
+      "region_text": "保定市涞水县野三坡镇苟各庄村",
+      "lon": 115.225481,
+      "lat": 39.766881
+    },
+    {
+      "code": "SC_5A_CN_1441",
+      "name": "保定市白洋淀景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130600",
+      "region_text": "保定市安新县安新镇",
+      "lon": 115.972193,
+      "lat": 38.949176
+    },
+    {
+      "code": "SC_5A_CN_1424",
+      "name": "承德市金山岭长城景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130800",
+      "region_text": "承德市滦平县巴克什营镇",
+      "lon": 117.594811,
+      "lat": 40.840497
+    },
+    {
+      "code": "SC_5A_CN_1439",
+      "name": "承德市承德避暑山庄及周围寺庙景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "130800",
+      "region_text": "河北省承德市",
+      "lon": 117.953661,
+      "lat": 40.988599
+    },
+    {
+      "code": "SC_5A_CN_26546",
+      "name": "衡水市衡水湖旅游景区",
+      "level": "5A",
+      "province_adcode": "130000",
+      "city_adcode": "131100",
+      "region_text": "河北省衡水市滨湖新区滨河路6号",
+      "lon": 115.618063,
+      "lat": 37.610179
+    },
+    {
+      "code": "SC_5A_CN_26547",
+      "name": "太原市晋祠天龙山景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140100",
+      "region_text": "山西省太原市晋源区晋祠镇",
+      "lon": 112.449184,
+      "lat": 37.705129
+    },
+    {
+      "code": "SC_5A_CN_847",
+      "name": "大同市云冈石窟景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140200",
+      "region_text": "大同市云冈区云冈镇",
+      "lon": 113.144291,
+      "lat": 40.119273
+    },
+    {
+      "code": "SC_5A_CN_26271",
+      "name": "长治市太行山大峡谷八泉峡景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140400",
+      "region_text": "山西省长治市壶关县桥上乡",
+      "lon": 113.452974,
+      "lat": 35.952601
+    },
+    {
+      "code": "SC_5A_CN_825",
+      "name": "晋城市皇城相府生态文化旅游区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140500",
+      "region_text": "晋城市阳城县北留镇",
+      "lon": 112.585095,
+      "lat": 35.522279
+    },
+    {
+      "code": "SC_5A_CN_26545",
+      "name": "晋中市乔家大院景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140700",
+      "region_text": "晋中市祁县西六支乡108国道",
+      "lon": 112.448047,
+      "lat": 37.412043
+    },
+    {
+      "code": "SC_5A_CN_778",
+      "name": "晋中市平遥古城景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140700",
+      "region_text": "晋中市平遥县古城街道",
+      "lon": 112.188122,
+      "lat": 37.217329
+    },
+    {
+      "code": "SC_5A_CN_803",
+      "name": "晋中市绵山风景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140700",
+      "region_text": "晋中市介休市绵山镇",
+      "lon": 111.966208,
+      "lat": 36.912044
+    },
+    {
+      "code": "SC_5A_CN_762",
+      "name": "忻州市雁门关景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140900",
+      "region_text": "忻州市代县雁门关镇",
+      "lon": 112.8724,
+      "lat": 39.197762
+    },
+    {
+      "code": "SC_5A_CN_835",
+      "name": "忻州市五台山风景名胜区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "140900",
+      "region_text": "忻州市五台县台怀镇",
+      "lon": 113.65576,
+      "lat": 38.90908
+    },
+    {
+      "code": "SC_5A_CN_26317",
+      "name": "黄河壶口瀑布旅游区(陕西省延安市·山西省临汾市)",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "141000",
+      "region_text": "山西省吉县城西45公里",
+      "lon": 110.653845,
+      "lat": 36.121129
+    },
+    {
+      "code": "SC_5A_CN_749",
+      "name": "临汾市云丘山景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "141000",
+      "region_text": "临汾市乡宁县关王庙乡大河村",
+      "lon": 111.045101,
+      "lat": 35.745722
+    },
+    {
+      "code": "SC_5A_CN_757",
+      "name": "临汾市洪洞大槐树寻根祭祖园旅游景区",
+      "level": "5A",
+      "province_adcode": "140000",
+      "city_adcode": "141000",
+      "region_text": "临汾市洪洞县城古槐北路公园街2号",
+      "lon": 111.682355,
+      "lat": 36.277087
+    },
+    {
+      "code": "SC_5A_CN_26548",
+      "name": "呼和浩特市老牛湾黄河大峡谷旅游区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150100",
+      "region_text": "内蒙古自治区呼和浩特市清水河县老牛湾镇老牛湾黄河大峡谷旅游区",
+      "lon": 111.435569,
+      "lat": 39.694348
+    },
+    {
+      "code": "SC_5A_CN_1320",
+      "name": "赤峰市阿斯哈图石林景区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150400",
+      "region_text": "赤峰市克什克腾旗巴彦查干苏木",
+      "lon": 117.527176,
+      "lat": 43.941128
+    },
+    {
+      "code": "SC_5A_CN_1342",
+      "name": "鄂尔多斯市成吉思汗陵旅游区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150600",
+      "region_text": "鄂尔多斯市伊金霍洛旗伊金霍洛镇",
+      "lon": 109.807367,
+      "lat": 39.349464
+    },
+    {
+      "code": "SC_5A_CN_1365",
+      "name": "鄂尔多斯市响沙湾旅游景区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150600",
+      "region_text": "鄂尔多斯市达拉特旗树林召镇",
+      "lon": 109.968272,
+      "lat": 40.250956
+    },
+    {
+      "code": "SC_5A_CN_1333",
+      "name": "兴安盟阿尔山-柴河旅游景区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150700",
+      "region_text": "呼伦贝尔市扎兰屯市313县道",
+      "lon": 121.409598,
+      "lat": 47.548408
+    },
+    {
+      "code": "SC_5A_CN_1350",
+      "name": "呼伦贝尔市中俄边境旅游区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150700",
+      "region_text": "呼伦贝尔市满洲里市华埠大街",
+      "lon": 117.401013,
+      "lat": 49.619437
+    },
+    {
+      "code": "SC_5A_CN_26429",
+      "name": "呼伦贝尔市呼伦贝尔大草原·莫尔格勒河景区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "150700",
+      "region_text": "内蒙古自治区呼伦贝尔市陈巴尔虎旗S201",
+      "lon": 119.716673,
+      "lat": 49.467238
+    },
+    {
+      "code": "SC_5A_CN_1308",
+      "name": "阿拉善盟胡杨林旅游区",
+      "level": "5A",
+      "province_adcode": "150000",
+      "city_adcode": "152900",
+      "region_text": "阿拉善盟额济纳旗312省道",
+      "lon": 101.071953,
+      "lat": 41.088816
+    },
+    {
+      "code": "SC_5A_CN_990",
+      "name": "沈阳市沈阳植物园",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "210100",
+      "region_text": "沈阳市浑南区",
+      "lon": 123.655984,
+      "lat": 41.874927
+    },
+    {
+      "code": "SC_5A_CN_924",
+      "name": "大连市金石滩景区",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "210200",
+      "region_text": "大连市金州区金石滩街道辽河东路",
+      "lon": 122.000404,
+      "lat": 39.103535
+    },
+    {
+      "code": "SC_5A_CN_977",
+      "name": "大连市老虎滩海洋公园—老虎滩极地馆",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "210200",
+      "region_text": "大连市中山区滨海中路9号",
+      "lon": 121.497166,
+      "lat": 38.912757
+    },
+    {
+      "code": "SC_5A_CN_870",
+      "name": "鞍山市千山景区",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "210300",
+      "region_text": "鞍山市立山区千山街道千山东路",
+      "lon": 123.148632,
+      "lat": 41.035262
+    },
+    {
+      "code": "SC_5A_CN_26430",
+      "name": "本溪市五女山景区",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "210500",
+      "region_text": "辽宁省本溪市桓仁满族自治县桓仁镇泰山路33号",
+      "lon": 125.419948,
+      "lat": 41.332991
+    },
+    {
+      "code": "SC_5A_CN_913",
+      "name": "本溪市本溪水洞景区",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "210500",
+      "region_text": "本溪市本溪满族自治县本桓线27米附近",
+      "lon": 124.088332,
+      "lat": 41.307454
+    },
+    {
+      "code": "SC_5A_CN_858",
+      "name": "盘锦市红海滩风景廊道景区",
+      "level": "5A",
+      "province_adcode": "210000",
+      "city_adcode": "211100",
+      "region_text": "盘锦市大洼区滨海大道",
+      "lon": 121.851983,
+      "lat": 40.90784
+    },
+    {
+      "code": "SC_5A_CN_361",
+      "name": "长春市世界雕塑公园景区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220100",
+      "region_text": "长春市南关区人民大街9518号",
+      "lon": 125.340278,
+      "lat": 43.828262
+    },
+    {
+      "code": "SC_5A_CN_365",
+      "name": "长春市长影世纪城景区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220100",
+      "region_text": "长春市南关区永顺路路北",
+      "lon": 125.302462,
+      "lat": 43.868531
+    },
+    {
+      "code": "SC_5A_CN_366",
+      "name": "长春市净月潭景区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220100",
+      "region_text": "长春市南关区净月大街5840号",
+      "lon": 125.476531,
+      "lat": 43.694969
+    },
+    {
+      "code": "SC_5A_CN_369",
+      "name": "长春市伪满皇宫博物馆",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220100",
+      "region_text": "长春市南关区光复北路5号",
+      "lon": 125.357554,
+      "lat": 43.912045
+    },
+    {
+      "code": "SC_5A_CN_360",
+      "name": "通化市高句丽文物古迹旅游景区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220500",
+      "region_text": "通化市集安市通胜街道",
+      "lon": 126.11615,
+      "lat": 41.183529
+    },
+    {
+      "code": "SC_5A_CN_26431",
+      "name": "松原市前郭查干湖景区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220700",
+      "region_text": "吉林省松原市前郭尔罗斯蒙古族自治县圣水路与运河东街交叉路口往北约150米",
+      "lon": 124.441599,
+      "lat": 45.210503
+    },
+    {
+      "code": "SC_5A_CN_26549",
+      "name": "白城市大安嫩江湾旅游区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "220800",
+      "region_text": "吉林省白城市大安市大安经济开发区嫩江北街",
+      "lon": 124.301536,
+      "lat": 45.534909
+    },
+    {
+      "code": "SC_5A_CN_363",
+      "name": "延边州六鼎山文化旅游区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "222400",
+      "region_text": "延边朝鲜族自治州敦化市丹江街道六顶山路",
+      "lon": 128.251207,
+      "lat": 43.329782
+    },
+    {
+      "code": "SC_5A_CN_367",
+      "name": "延边朝鲜族自治州长白山景区",
+      "level": "5A",
+      "province_adcode": "220000",
+      "city_adcode": "222400",
+      "region_text": "延边朝鲜族自治州安图县二道白河镇",
+      "lon": 128.079482,
+      "lat": 42.03497
+    },
+    {
+      "code": "SC_5A_CN_378",
+      "name": "哈尔滨市太阳岛景区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "230100",
+      "region_text": "黑龙江省哈尔滨市松北区太阳大道1号",
+      "lon": 126.605126,
+      "lat": 45.790589
+    },
+    {
+      "code": "SC_5A_CN_26550",
+      "name": "齐齐哈尔市扎龙生态旅游区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "230200",
+      "region_text": "黑龙江省齐齐哈尔市铁锋区扎龙镇扎龙村",
+      "lon": 124.242091,
+      "lat": 47.209125
+    },
+    {
+      "code": "SC_5A_CN_370",
+      "name": "鸡西市虎头旅游景区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "230300",
+      "region_text": "黑龙江省鸡西市虎林市虎头镇",
+      "lon": 133.674895,
+      "lat": 45.991375
+    },
+    {
+      "code": "SC_5A_CN_373",
+      "name": "伊春市林海奇石景区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "230700",
+      "region_text": "黑龙江省伊春市汤旺县汤逊公路",
+      "lon": 129.458354,
+      "lat": 48.465019
+    },
+    {
+      "code": "SC_5A_CN_375",
+      "name": "牡丹江市镜泊湖景区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "231000",
+      "region_text": "黑龙江省牡丹江市宁安市莫延公路",
+      "lon": 128.960684,
+      "lat": 44.06864
+    },
+    {
+      "code": "SC_5A_CN_376",
+      "name": "黑河市五大连池景区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "231100",
+      "region_text": "黑龙江省黑河市五大连池市五大连池镇药泉东路北侧",
+      "lon": 126.168957,
+      "lat": 48.699183
+    },
+    {
+      "code": "SC_5A_CN_371",
+      "name": "大兴安岭地区北极村旅游景区",
+      "level": "5A",
+      "province_adcode": "230000",
+      "city_adcode": "232700",
+      "region_text": "黑龙江省大兴安岭地区漠河市",
+      "lon": 122.366127,
+      "lat": 53.487363
+    },
+    {
+      "code": "SC_5A_CN_1443",
+      "name": "中国共产党一大•二大•四大纪念馆景区",
+      "level": "5A",
+      "province_adcode": "310000",
+      "city_adcode": "310100",
+      "region_text": "中共一大会址位于上海市兴业路76号、中共二大会址位于上海老成都北路7弄30号、中共四大纪念馆坐落于上海市虹口区四川北路绿地公园内",
+      "lon": 121.445075,
+      "lat": 31.210884
+    },
+    {
+      "code": "SC_5A_CN_1445",
+      "name": "上海科技馆",
+      "level": "5A",
+      "province_adcode": "310000",
+      "city_adcode": "310100",
+      "region_text": "上海市浦东新区世纪大道2000号",
+      "lon": 121.551321,
+      "lat": 31.224806
+    },
+    {
+      "code": "SC_5A_CN_1446",
+      "name": "东方明珠广播电视塔",
+      "level": "5A",
+      "province_adcode": "310000",
+      "city_adcode": "310100",
+      "region_text": "上海市浦东新区世纪大道1号",
+      "lon": 121.506046,
+      "lat": 31.244613
+    },
+    {
+      "code": "SC_5A_CN_1447",
+      "name": "上海野生动物园",
+      "level": "5A",
+      "province_adcode": "310000",
+      "city_adcode": "310100",
+      "region_text": "上海市浦东新区南六公路178号",
+      "lon": 121.720833,
+      "lat": 31.060553
+    },
+    {
+      "code": "SC_5A_CN_26432",
+      "name": "西沙明珠湖景区",
+      "level": "5A",
+      "province_adcode": "310000",
+      "city_adcode": "310100",
+      "region_text": "上海市崇明区三华公路333号",
+      "lon": 121.260027,
+      "lat": 31.743662
+    },
+    {
+      "code": "SC_5A_CN_344",
+      "name": "南京市夫子庙-秦淮风光带",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320100",
+      "region_text": "南京市秦淮区夫子庙街道贡院西街53号",
+      "lon": 118.794426,
+      "lat": 32.027197
+    },
+    {
+      "code": "SC_5A_CN_358",
+      "name": "南京市钟山风景名胜区-中山陵园风景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320100",
+      "region_text": "南京市玄武区四方城2号",
+      "lon": 118.860636,
+      "lat": 32.061544
+    },
+    {
+      "code": "SC_5A_CN_345",
+      "name": "无锡市灵山大佛景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320200",
+      "region_text": "无锡市滨湖区群灵路与灵湖路交汇处附近西北",
+      "lon": 120.102894,
+      "lat": 31.4364
+    },
+    {
+      "code": "SC_5A_CN_357",
+      "name": "无锡市中央电视台无锡影视基地三国水浒城景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320200",
+      "region_text": "无锡市滨湖区山水西路128号",
+      "lon": 120.239237,
+      "lat": 31.481725
+    },
+    {
+      "code": "SC_5A_CN_402",
+      "name": "无锡市惠山古镇景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320200",
+      "region_text": "无锡市梁溪区古华山路",
+      "lon": 120.280765,
+      "lat": 31.58758
+    },
+    {
+      "code": "SC_5A_CN_474",
+      "name": "无锡市鼋头渚旅游风景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320200",
+      "region_text": "无锡市滨湖区雪浪街道",
+      "lon": 120.280659,
+      "lat": 31.479468
+    },
+    {
+      "code": "SC_5A_CN_421",
+      "name": "徐州市云龙湖景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320300",
+      "region_text": "徐州市泉山区湖南路",
+      "lon": 117.291025,
+      "lat": 34.334121
+    },
+    {
+      "code": "SC_5A_CN_337",
+      "name": "常州市环球恐龙城休闲旅游区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320400",
+      "region_text": "常州市新北区",
+      "lon": 120.00606,
+      "lat": 31.828146
+    },
+    {
+      "code": "SC_5A_CN_404",
+      "name": "常州市春秋淹城旅游区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320400",
+      "region_text": "常州市武进区湖塘镇延政中大道",
+      "lon": 119.926847,
+      "lat": 31.7109
+    },
+    {
+      "code": "SC_5A_CN_446",
+      "name": "常州市天目湖景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320400",
+      "region_text": "常州市溧阳市天目湖镇环湖东路",
+      "lon": 119.44574,
+      "lat": 31.304274
+    },
+    {
+      "code": "SC_5A_CN_339",
+      "name": "苏州市同里古镇景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320500",
+      "region_text": "苏州市吴江区同里镇",
+      "lon": 120.729409,
+      "lat": 31.156127
+    },
+    {
+      "code": "SC_5A_CN_347",
+      "name": "苏州市周庄古镇景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320500",
+      "region_text": "苏州市昆山市周庄镇全福路",
+      "lon": 120.858268,
+      "lat": 31.119926
+    },
+    {
+      "code": "SC_5A_CN_356",
+      "name": "苏州市苏州园林（拙政园-留园-虎丘）",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320500",
+      "region_text": "苏州市姑苏区",
+      "lon": 120.635512,
+      "lat": 31.330209
+    },
+    {
+      "code": "SC_5A_CN_443",
+      "name": "苏州市沙家浜-虞山尚湖旅游区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320500",
+      "region_text": "苏州市常熟市虞山街道",
+      "lon": 120.732699,
+      "lat": 31.67434
+    },
+    {
+      "code": "SC_5A_CN_459",
+      "name": "苏州市太湖旅游区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320500",
+      "region_text": "苏州市吴中区香山街道",
+      "lon": 120.43027,
+      "lat": 31.24342
+    },
+    {
+      "code": "SC_5A_CN_495",
+      "name": "苏州市金鸡湖旅游区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320500",
+      "region_text": "苏州市苏州工业园区四季路",
+      "lon": 120.707796,
+      "lat": 31.31043
+    },
+    {
+      "code": "SC_5A_CN_487",
+      "name": "南通市濠河风景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320600",
+      "region_text": "南通市崇川区濠西路19号",
+      "lon": 120.863679,
+      "lat": 32.028014
+    },
+    {
+      "code": "SC_5A_CN_26433",
+      "name": "连云港市连岛景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320700",
+      "region_text": "江苏省连云港市连云区连岛街道大路口",
+      "lon": 119.477774,
+      "lat": 34.765512
+    },
+    {
+      "code": "SC_5A_CN_416",
+      "name": "连云港市花果山景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320700",
+      "region_text": "连云港市海州区花果山郁林路5号",
+      "lon": 119.27006,
+      "lat": 34.65221
+    },
+    {
+      "code": "SC_5A_CN_432",
+      "name": "淮安市周恩来故里景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320800",
+      "region_text": "淮安市淮安区河下街道",
+      "lon": 119.147121,
+      "lat": 33.541841
+    },
+    {
+      "code": "SC_5A_CN_424",
+      "name": "盐城市中华麋鹿园景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "320900",
+      "region_text": "盐城市大丰区草庙镇",
+      "lon": 120.821875,
+      "lat": 32.989999
+    },
+    {
+      "code": "SC_5A_CN_341",
+      "name": "扬州市瘦西湖风景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "321000",
+      "region_text": "扬州市邗江区大虹桥路28号",
+      "lon": 119.432817,
+      "lat": 32.408155
+    },
+    {
+      "code": "SC_5A_CN_437",
+      "name": "镇江市茅山景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "321100",
+      "region_text": "镇江市句容市茅山镇",
+      "lon": 119.300208,
+      "lat": 31.792289
+    },
+    {
+      "code": "SC_5A_CN_483",
+      "name": "镇江市金山•焦山•北固山风景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "321100",
+      "region_text": "镇江市润州区",
+      "lon": 119.4198,
+      "lat": 32.227994
+    },
+    {
+      "code": "SC_5A_CN_336",
+      "name": "泰州市溱湖旅游景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "321200",
+      "region_text": "泰州市姜堰区溱潼镇",
+      "lon": 120.092904,
+      "lat": 32.61842
+    },
+    {
+      "code": "SC_5A_CN_397",
+      "name": "宿迁市洪泽湖湿地景区",
+      "level": "5A",
+      "province_adcode": "320000",
+      "city_adcode": "321300",
+      "region_text": "宿迁市泗洪县东南部城头村洪泽湖湿地公园",
+      "lon": 118.338694,
+      "lat": 33.252125
+    },
+    {
+      "code": "SC_5A_CN_1004",
+      "name": "杭州市千岛湖风景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330100",
+      "region_text": "浙江省杭州市淳安县千岛湖镇梦姑路",
+      "lon": 119.060105,
+      "lat": 29.552987
+    },
+    {
+      "code": "SC_5A_CN_1033",
+      "name": "杭州市杭州西湖风景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330100",
+      "region_text": "浙江省杭州市西湖区龙井路1号",
+      "lon": 120.12792,
+      "lat": 30.228932
+    },
+    {
+      "code": "SC_5A_CN_1414",
+      "name": "杭州市西溪湿地旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330100",
+      "region_text": "浙江省杭州市西湖区留下镇天目山路518号",
+      "lon": 120.076821,
+      "lat": 30.283595
+    },
+    {
+      "code": "SC_5A_CN_1388",
+      "name": "宁波市天一阁•月湖景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330200",
+      "region_text": "浙江省宁波市海曙区天一街",
+      "lon": 121.54465,
+      "lat": 29.877347
+    },
+    {
+      "code": "SC_5A_CN_1421",
+      "name": "宁波市溪口-滕头旅游景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330200",
+      "region_text": "浙江省宁波市奉化市溪口镇滕头村",
+      "lon": 121.396879,
+      "lat": 29.705123
+    },
+    {
+      "code": "SC_5A_CN_1023",
+      "name": "温州市雁荡山风景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330300",
+      "region_text": "浙江省温州市乐清市雁荡镇响岭头村",
+      "lon": 121.109514,
+      "lat": 28.373528
+    },
+    {
+      "code": "SC_5A_CN_1376",
+      "name": "温州市刘伯温故里景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330300",
+      "region_text": "浙江省温州市文成县百丈漈篁庄村",
+      "lon": 120.017937,
+      "lat": 27.85048
+    },
+    {
+      "code": "SC_5A_CN_1396",
+      "name": "嘉兴市西塘古镇旅游景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330400",
+      "region_text": "浙江省嘉兴市嘉善县南苑路258号",
+      "lon": 120.902526,
+      "lat": 30.949711
+    },
+    {
+      "code": "SC_5A_CN_1416",
+      "name": "嘉兴市南湖旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330400",
+      "region_text": "浙江省嘉兴市南湖区南溪路1号",
+      "lon": 120.77231,
+      "lat": 30.756238
+    },
+    {
+      "code": "SC_5A_CN_1420",
+      "name": "嘉兴市乌镇古镇旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330400",
+      "region_text": "浙江省嘉兴市桐乡市石佛南路18号",
+      "lon": 120.496778,
+      "lat": 30.754046
+    },
+    {
+      "code": "SC_5A_CN_1406",
+      "name": "湖州市南浔古镇景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330500",
+      "region_text": "浙江省湖州市南浔区人瑞路51号",
+      "lon": 120.437508,
+      "lat": 30.874788
+    },
+    {
+      "code": "SC_5A_CN_1411",
+      "name": "绍兴市鲁迅故里•沈园景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330600",
+      "region_text": "浙江省绍兴市越城区鲁迅中路241号",
+      "lon": 120.591062,
+      "lat": 29.998999
+    },
+    {
+      "code": "SC_5A_CN_1418",
+      "name": "金华市横店影视城景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330700",
+      "region_text": "浙江省金华市东阳市横店镇金佛庄路66号",
+      "lon": 120.323376,
+      "lat": 29.143633
+    },
+    {
+      "code": "SC_5A_CN_26551",
+      "name": "金华市双龙风景旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330700",
+      "region_text": "浙江省金华市罗店镇金华山",
+      "lon": 119.63307,
+      "lat": 29.192493
+    },
+    {
+      "code": "SC_5A_CN_1393",
+      "name": "衢州市江郎山•廿八都旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330800",
+      "region_text": "浙江省衢州市江山市江郎乡",
+      "lon": 118.489754,
+      "lat": 28.29801
+    },
+    {
+      "code": "SC_5A_CN_1409",
+      "name": "衢州市根宫佛国文化旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330800",
+      "region_text": "浙江省衢州市开化县城关镇根博路1号",
+      "lon": 118.399521,
+      "lat": 29.139382
+    },
+    {
+      "code": "SC_5A_CN_1011",
+      "name": "舟山市普陀山风景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "330900",
+      "region_text": "浙江省舟山市普陀区梅岑路1号",
+      "lon": 122.397608,
+      "lat": 30.007976
+    },
+    {
+      "code": "SC_5A_CN_1399",
+      "name": "台州市神仙居景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "331000",
+      "region_text": "浙江省台州市仙居县白塔镇",
+      "lon": 120.599543,
+      "lat": 28.683553
+    },
+    {
+      "code": "SC_5A_CN_1403",
+      "name": "台州市天台山景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "331000",
+      "region_text": "浙江省台州市天台县和合街1号",
+      "lon": 121.042193,
+      "lat": 29.163259
+    },
+    {
+      "code": "SC_5A_CN_26318",
+      "name": "台州市台州府城文化旅游区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "331000",
+      "region_text": "浙江省台州市临海江滨中路",
+      "lon": 121.12379,
+      "lat": 28.85245
+    },
+    {
+      "code": "SC_5A_CN_1382",
+      "name": "丽水市缙云仙都景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "331100",
+      "region_text": "浙江省丽水市缙云县鼎湖路",
+      "lon": 120.076183,
+      "lat": 28.714992
+    },
+    {
+      "code": "SC_5A_CN_26434",
+      "name": "丽水市云和梯田景区",
+      "level": "5A",
+      "province_adcode": "330000",
+      "city_adcode": "331100",
+      "region_text": "浙江省丽水市云和县崇头镇",
+      "lon": 119.492894,
+      "lat": 28.055656
+    },
+    {
+      "code": "SC_5A_CN_321",
+      "name": "合肥市三河古镇景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "340100",
+      "region_text": "安徽省合肥市肥西县三河镇三杭路",
+      "lon": 117.257908,
+      "lat": 31.521216
+    },
+    {
+      "code": "SC_5A_CN_320",
+      "name": "芜湖市方特旅游区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "340200",
+      "region_text": "安徽省芜湖市鸠江区银湖北路",
+      "lon": 118.382539,
+      "lat": 31.38341
+    },
+    {
+      "code": "SC_5A_CN_317",
+      "name": "马鞍山市长江采石矶文化生态旅游区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "340500",
+      "region_text": "安徽省马鞍山市雨山区唐贤街1号",
+      "lon": 118.442385,
+      "lat": 31.639665
+    },
+    {
+      "code": "SC_5A_CN_329",
+      "name": "安庆市天柱山风景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "340800",
+      "region_text": "安徽省安庆市潜山市天柱山路112号",
+      "lon": 116.466126,
+      "lat": 30.727278
+    },
+    {
+      "code": "SC_5A_CN_323",
+      "name": "黄山市古徽州文化旅游区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341000",
+      "region_text": "安徽省黄山市徽州区",
+      "lon": 118.442534,
+      "lat": 29.869137
+    },
+    {
+      "code": "SC_5A_CN_330",
+      "name": "黄山市皖南古村落-西递宏村",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341000",
+      "region_text": "安徽省黄山市黟县",
+      "lon": 118.292631,
+      "lat": 29.846794
     },
     {
       "code": "SC_5A_HUANGSHAN",
@@ -35,17 +1288,1397 @@
       "city_adcode": "341000",
       "region_text": "安徽省黄山市",
       "lon": 118.1674,
-      "lat": 30.1350
+      "lat": 30.135
     },
     {
-      "code": "SC_4A_WUHOUCI",
-      "name": "成都武侯祠博物馆",
-      "level": "4A",
-      "province_adcode": "510000",
-      "city_adcode": "510100",
-      "region_text": "四川省成都市武侯区",
-      "lon": 104.0480,
-      "lat": 30.6460
+      "code": "SC_5A_CN_26435",
+      "name": "滁州市琅琊山景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341100",
+      "region_text": "安徽省滁州市琅琊区琅琊古道30号",
+      "lon": 118.293741,
+      "lat": 32.28648
+    },
+    {
+      "code": "SC_5A_CN_325",
+      "name": "阜阳市八里河风景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341200",
+      "region_text": "安徽省阜阳市颍上县",
+      "lon": 116.321721,
+      "lat": 32.567479
+    },
+    {
+      "code": "SC_5A_CN_318",
+      "name": "六安市万佛湖风景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341500",
+      "region_text": "安徽省六安市舒城县万佛湖镇万佛大道",
+      "lon": 116.77304,
+      "lat": 31.321522
+    },
+    {
+      "code": "SC_5A_CN_327",
+      "name": "六安市天堂寨旅游景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341500",
+      "region_text": "安徽省六安市金寨县天堂寨镇",
+      "lon": 115.785284,
+      "lat": 31.141125
+    },
+    {
+      "code": "SC_5A_CN_332",
+      "name": "池州市九华山风景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341700",
+      "region_text": "安徽省池州市青阳县九华镇",
+      "lon": 117.806842,
+      "lat": 30.483187
+    },
+    {
+      "code": "SC_5A_CN_326",
+      "name": "宣城市龙川景区",
+      "level": "5A",
+      "province_adcode": "340000",
+      "city_adcode": "341800",
+      "region_text": "安徽省宣城市绩溪县瀛州乡大坑口村",
+      "lon": 118.685058,
+      "lat": 30.090027
+    },
+    {
+      "code": "SC_5A_CN_690",
+      "name": "福州市三坊七巷景区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350100",
+      "region_text": "福州市鼓楼区南街街道杨桥东路",
+      "lon": 119.303186,
+      "lat": 26.088452
+    },
+    {
+      "code": "SC_5A_CN_26436",
+      "name": "厦门市厦门园林植物园景区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350200",
+      "region_text": "厦门市思明区虎园路25号",
+      "lon": 118.116413,
+      "lat": 24.454028
+    },
+    {
+      "code": "SC_5A_CN_786",
+      "name": "厦门市鼓浪屿风景名胜区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350200",
+      "region_text": "厦门市思明区鼓浪屿街道龙头路",
+      "lon": 118.079275,
+      "lat": 24.449908
+    },
+    {
+      "code": "SC_5A_CN_655",
+      "name": "莆田市湄洲岛妈祖文化旅游区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350300",
+      "region_text": "莆田市秀屿区湄洲大道",
+      "lon": 119.154628,
+      "lat": 25.096583
+    },
+    {
+      "code": "SC_5A_CN_763",
+      "name": "三明市泰宁风景旅游区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350400",
+      "region_text": "三明市泰宁县梅口乡",
+      "lon": 117.108373,
+      "lat": 26.869942
+    },
+    {
+      "code": "SC_5A_CN_731",
+      "name": "泉州市清源山风景名胜区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350500",
+      "region_text": "泉州市丰泽区清源街道泉山路",
+      "lon": 118.603989,
+      "lat": 24.947416
+    },
+    {
+      "code": "SC_5A_CN_775",
+      "name": "南平市武夷山风景名胜区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350700",
+      "region_text": "南平市武夷山市武夷街道",
+      "lon": 117.963042,
+      "lat": 27.668108
+    },
+    {
+      "code": "SC_5A_CN_26557",
+      "name": "龙岩市冠豸山景区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350800",
+      "region_text": "龙岩市连城县豸前街冠豸山景区",
+      "lon": 116.81794,
+      "lat": 25.721
+    },
+    {
+      "code": "SC_5A_CN_670",
+      "name": "龙岩市古田旅游区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350800",
+      "region_text": "龙岩市上杭县古田镇",
+      "lon": 116.830373,
+      "lat": 25.22922
+    },
+    {
+      "code": "SC_5A_CN_753",
+      "name": "福建土楼（永定•南靖）旅游景区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350800",
+      "region_text": "龙岩市永定区湖坑镇六联村",
+      "lon": 116.982954,
+      "lat": 24.659148
+    },
+    {
+      "code": "SC_5A_CN_701",
+      "name": "宁德市太姥山旅游区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350900",
+      "region_text": "宁德市福鼎市太姥山镇",
+      "lon": 120.248672,
+      "lat": 27.10571
+    },
+    {
+      "code": "SC_5A_CN_743",
+      "name": "宁德市（白水洋•鸳鸯溪）旅游景区",
+      "level": "5A",
+      "province_adcode": "350000",
+      "city_adcode": "350900",
+      "region_text": "宁德市屏南县双溪镇",
+      "lon": 119.118059,
+      "lat": 27.058977
+    },
+    {
+      "code": "SC_5A_CN_1453",
+      "name": "南昌市东湖区滕王阁旅游区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360100",
+      "region_text": "江西省南昌市东湖区仿古街58号",
+      "lon": 115.887675,
+      "lat": 28.687376
+    },
+    {
+      "code": "SC_5A_CN_1457",
+      "name": "景德镇市昌江区古窑民俗博览区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360200",
+      "region_text": "江西省景德镇市昌江区瓷都大道古窑路1号",
+      "lon": 117.191564,
+      "lat": 29.289262
+    },
+    {
+      "code": "SC_5A_CN_1451",
+      "name": "萍乡市芦溪县萍乡武功山景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360300",
+      "region_text": "江西省萍乡市东南部",
+      "lon": 114.135944,
+      "lat": 27.495319
+    },
+    {
+      "code": "SC_5A_CN_1444",
+      "name": "九江市庐山市庐山风景名胜区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360400",
+      "region_text": "江西省九江市庐山市牯岭镇",
+      "lon": 116.001082,
+      "lat": 29.561544
+    },
+    {
+      "code": "SC_5A_CN_1449",
+      "name": "九江市永修县庐山西海景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360400",
+      "region_text": "江西省九江市永修县柘林镇",
+      "lon": 115.479351,
+      "lat": 29.200974
+    },
+    {
+      "code": "SC_5A_CN_1452",
+      "name": "鹰潭市贵溪市龙虎山风景名胜区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360600",
+      "region_text": "江西省鹰潭市贵溪市龙虎山大道1号",
+      "lon": 116.987892,
+      "lat": 28.125406
+    },
+    {
+      "code": "SC_5A_CN_1458",
+      "name": "赣州市瑞金市共和国摇篮景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360700",
+      "region_text": "江西省赣州市瑞金市沙洲坝镇",
+      "lon": 116.018882,
+      "lat": 25.88996
+    },
+    {
+      "code": "SC_5A_CN_26319",
+      "name": "赣州市三百山景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360700",
+      "region_text": "江西省赣州市安远县三百山镇符山村过桥垄",
+      "lon": 115.431843,
+      "lat": 25.004505
+    },
+    {
+      "code": "SC_5A_CN_1448",
+      "name": "吉安市井冈山市井冈山风景旅游区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360800",
+      "region_text": "江西省吉安市井冈山市茨坪镇",
+      "lon": 114.143789,
+      "lat": 26.636167
+    },
+    {
+      "code": "SC_5A_CN_1459",
+      "name": "宜春市袁州区明月山旅游区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "360900",
+      "region_text": "江西省宜春市袁州区温汤镇潭下村",
+      "lon": 114.299102,
+      "lat": 27.60543
+    },
+    {
+      "code": "SC_5A_CN_1456",
+      "name": "抚州市资溪县大觉山景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "361000",
+      "region_text": "江西省抚州市资溪县建设东路14号",
+      "lon": 117.150348,
+      "lat": 27.702518
+    },
+    {
+      "code": "SC_5A_CN_1450",
+      "name": "上饶市玉山县三清山风景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "361100",
+      "region_text": "江西省上饶市玉山县三清乡",
+      "lon": 118.073312,
+      "lat": 28.884916
+    },
+    {
+      "code": "SC_5A_CN_1454",
+      "name": "上饶市弋阳县龟峰景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "361100",
+      "region_text": "江西省上饶市弋阳县320国道",
+      "lon": 117.421056,
+      "lat": 28.332988
+    },
+    {
+      "code": "SC_5A_CN_1455",
+      "name": "上饶市婺源县江湾景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "361100",
+      "region_text": "江西省上饶市婺源县云湾路",
+      "lon": 118.058013,
+      "lat": 29.374196
+    },
+    {
+      "code": "SC_5A_CN_26553",
+      "name": "上饶市篁岭景区",
+      "level": "5A",
+      "province_adcode": "360000",
+      "city_adcode": "361100",
+      "region_text": "江西省上饶市婺源县江湾镇篁岭村",
+      "lon": 118.126786,
+      "lat": 29.324639
+    },
+    {
+      "code": "SC_5A_CN_1415",
+      "name": "济南市天下第一泉景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370100",
+      "region_text": "山东省济南市历下区趵突泉南路1号",
+      "lon": 117.02025,
+      "lat": 36.670473
+    },
+    {
+      "code": "SC_5A_CN_1423",
+      "name": "青岛市崂山景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370200",
+      "region_text": "山东省青岛市崂山区梅岭路29号",
+      "lon": 120.49977,
+      "lat": 36.244381
+    },
+    {
+      "code": "SC_5A_CN_26437",
+      "name": "青岛市奥帆海洋文化旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370200",
+      "region_text": "山东省青岛市市南区澳门路121号甲",
+      "lon": 120.39726,
+      "lat": 36.066251
+    },
+    {
+      "code": "SC_5A_CN_26552",
+      "name": "淄博市周村古商城景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370300",
+      "region_text": "山东省淄博市周村区新建中路1号",
+      "lon": 117.847544,
+      "lat": 36.804704
+    },
+    {
+      "code": "SC_5A_CN_1417",
+      "name": "枣庄市台儿庄古城景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370400",
+      "region_text": "山东省枣庄市台儿庄区北岸路与康宁路交汇处",
+      "lon": 117.589556,
+      "lat": 34.533821
+    },
+    {
+      "code": "SC_5A_CN_1400",
+      "name": "东营市黄河口生态旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370500",
+      "region_text": "山东省东营市垦利区",
+      "lon": 119.082774,
+      "lat": 37.809776
+    },
+    {
+      "code": "SC_5A_CN_1422",
+      "name": "烟台市南山景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370600",
+      "region_text": "山东省烟台市龙口市东江镇",
+      "lon": 120.485953,
+      "lat": 37.567253
+    },
+    {
+      "code": "SC_5A_CN_1429",
+      "name": "烟台市蓬莱阁-三仙山-八仙过海旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370600",
+      "region_text": "山东省烟台市蓬莱市迎宾路7号",
+      "lon": 120.761698,
+      "lat": 37.827863
+    },
+    {
+      "code": "SC_5A_CN_1408",
+      "name": "潍坊市青州古城景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370700",
+      "region_text": "山东省潍坊市青州市范公亭西路与偶园街交叉口",
+      "lon": 118.486971,
+      "lat": 36.679155
+    },
+    {
+      "code": "SC_5A_CN_1427",
+      "name": "济宁市明故城三孔旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370800",
+      "region_text": "山东省济宁市曲阜市神道路北首路东",
+      "lon": 116.997127,
+      "lat": 35.60299
+    },
+    {
+      "code": "SC_5A_CN_26320",
+      "name": "济宁市微山湖旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370800",
+      "region_text": "山东省济宁市微山县X018",
+      "lon": 117.28291,
+      "lat": 34.689652
+    },
+    {
+      "code": "SC_5A_CN_1425",
+      "name": "泰安市泰山景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "370900",
+      "region_text": "山东省泰安市泰山区红门路",
+      "lon": 117.136047,
+      "lat": 36.210482
+    },
+    {
+      "code": "SC_5A_CN_1404",
+      "name": "威海市威海华夏城景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "371000",
+      "region_text": "山东省威海市环翠区华夏路",
+      "lon": 122.122166,
+      "lat": 37.429984
+    },
+    {
+      "code": "SC_5A_CN_1419",
+      "name": "威海市刘公岛景区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "371000",
+      "region_text": "山东省威海市环翠区海滨北路101-2号",
+      "lon": 122.148033,
+      "lat": 37.499936
+    },
+    {
+      "code": "SC_5A_CN_1392",
+      "name": "临沂市萤火虫水洞•地下大峡谷旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "371300",
+      "region_text": "山东省临沂市沂水县",
+      "lon": 118.458368,
+      "lat": 35.715492
+    },
+    {
+      "code": "SC_5A_CN_1412",
+      "name": "沂蒙山旅游区",
+      "level": "5A",
+      "province_adcode": "370000",
+      "city_adcode": "371300",
+      "region_text": "山东省临沂市蒙阴县",
+      "lon": 117.984396,
+      "lat": 35.567217
+    },
+    {
+      "code": "SC_5A_CN_442",
+      "name": "郑州市嵩山少林景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410100",
+      "region_text": "郑州市登封市少林街道",
+      "lon": 112.962116,
+      "lat": 34.520888
+    },
+    {
+      "code": "SC_5A_CN_400",
+      "name": "开封市清明上河园景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410200",
+      "region_text": "开封市龙亭区大兴街道龙亭西路5号",
+      "lon": 114.349998,
+      "lat": 34.813951
+    },
+    {
+      "code": "SC_5A_CN_377",
+      "name": "洛阳市龙潭大峡谷景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410300",
+      "region_text": "洛阳市新安县石井镇",
+      "lon": 112.022649,
+      "lat": 34.978651
+    },
+    {
+      "code": "SC_5A_CN_379",
+      "name": "洛阳市老君山-鸡冠洞旅游区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410300",
+      "region_text": "洛阳市栾川县步云桥",
+      "lon": 111.57707,
+      "lat": 33.789265
+    },
+    {
+      "code": "SC_5A_CN_388",
+      "name": "洛阳市白云山景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410300",
+      "region_text": "洛阳市嵩县车村镇铜河村",
+      "lon": 111.880617,
+      "lat": 33.744304
+    },
+    {
+      "code": "SC_5A_CN_435",
+      "name": "洛阳市龙门石窟景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410300",
+      "region_text": "洛阳市洛龙区238省道",
+      "lon": 112.484359,
+      "lat": 34.567674
+    },
+    {
+      "code": "SC_5A_CN_383",
+      "name": "平顶山市尧山-中原大佛景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410400",
+      "region_text": "平顶山市鲁山县赵村镇",
+      "lon": 112.491772,
+      "lat": 33.757305
+    },
+    {
+      "code": "SC_5A_CN_368",
+      "name": "安阳市红旗渠-太行大峡谷旅游景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410500",
+      "region_text": "河南省林州市",
+      "lon": 113.826832,
+      "lat": 36.152012
+    },
+    {
+      "code": "SC_5A_CN_386",
+      "name": "安阳市殷墟景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410500",
+      "region_text": "河南省安阳市",
+      "lon": 114.31621,
+      "lat": 36.148807
+    },
+    {
+      "code": "SC_5A_CN_26554",
+      "name": "新乡市宝泉旅游区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410700",
+      "region_text": "河南省新乡市辉县薄壁镇",
+      "lon": 113.518278,
+      "lat": 35.449525
+    },
+    {
+      "code": "SC_5A_CN_359",
+      "name": "新乡市八里沟景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410700",
+      "region_text": "新乡市辉县市松树坪小学附近",
+      "lon": 113.629414,
+      "lat": 35.550987
+    },
+    {
+      "code": "SC_5A_CN_407",
+      "name": "焦作市云台山-神农山-青天河风景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "410800",
+      "region_text": "焦作市修武县、博爱县和沁阳市境内",
+      "lon": 113.383373,
+      "lat": 35.441412
+    },
+    {
+      "code": "SC_5A_CN_374",
+      "name": "南阳市西峡恐龙遗迹园-伏牛山-老界岭旅游区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "411300",
+      "region_text": "南阳市西峡县丹水镇",
+      "lon": 111.691965,
+      "lat": 33.234916
+    },
+    {
+      "code": "SC_5A_CN_362",
+      "name": "商丘市芒砀山汉文化旅游景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "411400",
+      "region_text": "商丘市永城市芒山镇",
+      "lon": 116.522746,
+      "lat": 34.176129
+    },
+    {
+      "code": "SC_5A_CN_26321",
+      "name": "信阳市鸡公山景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "411500",
+      "region_text": "河南省信阳市浉河区107国道",
+      "lon": 114.083414,
+      "lat": 31.81925
+    },
+    {
+      "code": "SC_5A_CN_26438",
+      "name": "周口市太昊伏羲陵文化旅游区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "411600",
+      "region_text": "河南省周口市淮阳区龙都大道中路269号",
+      "lon": 114.894006,
+      "lat": 33.756252
+    },
+    {
+      "code": "SC_5A_CN_372",
+      "name": "驻马店市嵖岈山旅游景区",
+      "level": "5A",
+      "province_adcode": "410000",
+      "city_adcode": "411700",
+      "region_text": "驻马店市遂平县查岈山风景区",
+      "lon": 113.74461,
+      "lat": 33.13301
+    },
+    {
+      "code": "SC_5A_CN_300",
+      "name": "武汉市木兰文化生态旅游区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420100",
+      "region_text": "湖北省武汉市黄陂区",
+      "lon": 114.403265,
+      "lat": 31.099165
+    },
+    {
+      "code": "SC_5A_CN_301",
+      "name": "湖北省武汉市东湖景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420100",
+      "region_text": "湖北省武汉市武昌区沿湖大道16号",
+      "lon": 114.420005,
+      "lat": 30.557869
+    },
+    {
+      "code": "SC_5A_CN_315",
+      "name": "武汉市黄鹤楼公园",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420100",
+      "region_text": "湖北省武汉市武昌区蛇山西坡特1号",
+      "lon": 114.310611,
+      "lat": 30.549101
+    },
+    {
+      "code": "SC_5A_CN_312",
+      "name": "十堰市武当山风景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420300",
+      "region_text": "湖北省十堰市丹江口市太和街道永乐路13号",
+      "lon": 111.100659,
+      "lat": 32.510141
+    },
+    {
+      "code": "SC_5A_CN_26322",
+      "name": "宜昌市三峡大瀑布景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420500",
+      "region_text": "湖北省宜昌市夷陵区312省道",
+      "lon": 111.329026,
+      "lat": 30.930935
+    },
+    {
+      "code": "SC_5A_CN_303",
+      "name": "宜昌市清江画廊景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420500",
+      "region_text": "湖北省宜昌市长阳土家族自治县晒鼓坪村",
+      "lon": 111.14602,
+      "lat": 30.474394
+    },
+    {
+      "code": "SC_5A_CN_305",
+      "name": "神农架生态旅游区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420500",
+      "region_text": "湖北省宜昌市兴山县神农架林区",
+      "lon": 110.576563,
+      "lat": 31.360115
+    },
+    {
+      "code": "SC_5A_CN_308",
+      "name": "宜昌市三峡人家风景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420500",
+      "region_text": "湖北省宜昌市夷陵区三斗坪镇石牌村",
+      "lon": 111.169942,
+      "lat": 30.80415
+    },
+    {
+      "code": "SC_5A_CN_314",
+      "name": "宜昌市三峡大坝-屈原故里文化旅游区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420500",
+      "region_text": "湖北省宜昌市",
+      "lon": 110.994721,
+      "lat": 30.832278
+    },
+    {
+      "code": "SC_5A_CN_294",
+      "name": "襄阳市古隆中景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420600",
+      "region_text": "湖北省襄阳襄城区隆中路6号",
+      "lon": 112.041882,
+      "lat": 32.0177
+    },
+    {
+      "code": "SC_5A_CN_26439",
+      "name": "荆门市明显陵文化旅游景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "420800",
+      "region_text": "湖北省荆门市钟祥市显陵路1号",
+      "lon": 112.644097,
+      "lat": 31.215108
+    },
+    {
+      "code": "SC_5A_CN_26555",
+      "name": "黄冈市麻城龟峰山景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "421100",
+      "region_text": "黄冈市麻城市",
+      "lon": 115.234961,
+      "lat": 31.118494
+    },
+    {
+      "code": "SC_5A_CN_295",
+      "name": "咸宁市三国赤壁古战场景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "421200",
+      "region_text": "湖北省咸宁市赤壁市赤壁镇武侯巷6号",
+      "lon": 113.637088,
+      "lat": 29.885145
+    },
+    {
+      "code": "SC_5A_CN_293",
+      "name": "恩施州腾龙洞景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "422800",
+      "region_text": "恩施土家族苗族自治州利川市腾龙大道1号",
+      "lon": 108.992446,
+      "lat": 30.340149
+    },
+    {
+      "code": "SC_5A_CN_298",
+      "name": "恩施州恩施大峡谷景区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "422800",
+      "region_text": "湖北省恩施土家族苗族自治州恩施市",
+      "lon": 109.173293,
+      "lat": 30.43178
+    },
+    {
+      "code": "SC_5A_CN_307",
+      "name": "恩施州神农溪纤夫文化旅游区",
+      "level": "5A",
+      "province_adcode": "420000",
+      "city_adcode": "422800",
+      "region_text": "湖北省恩施土家族苗族自治州巴东县城信陵镇沿江路191号",
+      "lon": 110.323423,
+      "lat": 31.262986
+    },
+    {
+      "code": "SC_5A_CN_1150",
+      "name": "长沙市花明楼景区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430100",
+      "region_text": "湖南省长沙市宁乡市花明楼镇",
+      "lon": 112.646618,
+      "lat": 28.042367
+    },
+    {
+      "code": "SC_5A_CN_1154",
+      "name": "长沙市岳麓山-橘子洲旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430100",
+      "region_text": "湖南省长沙市岳麓区登高路58号",
+      "lon": 112.943867,
+      "lat": 28.189122
+    },
+    {
+      "code": "SC_5A_CN_1116",
+      "name": "株洲市炎帝陵景区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430200",
+      "region_text": "湖南省炎陵县城西19公里的鹿原陂",
+      "lon": 113.679206,
+      "lat": 26.414436
+    },
+    {
+      "code": "SC_5A_CN_1160",
+      "name": "湘潭市韶山旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430300",
+      "region_text": "湖南省湘潭市韶山市故园路",
+      "lon": 112.49678,
+      "lat": 27.910503
+    },
+    {
+      "code": "SC_5A_CN_1187",
+      "name": "衡阳市衡山旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430400",
+      "region_text": "湖南省衡阳市南岳区南岳镇金沙路",
+      "lon": 112.738641,
+      "lat": 27.252032
+    },
+    {
+      "code": "SC_5A_CN_1126",
+      "name": "邵阳市崀山景区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430500",
+      "region_text": "湖南省邵阳市新宁县崀山镇",
+      "lon": 110.802193,
+      "lat": 26.359977
+    },
+    {
+      "code": "SC_5A_CN_1177",
+      "name": "岳阳市岳阳楼-君山岛景区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430600",
+      "region_text": "湖南省岳阳市岳阳楼区洞庭北路60号",
+      "lon": 113.101191,
+      "lat": 29.383944
+    },
+    {
+      "code": "SC_5A_CN_1110",
+      "name": "常德市桃花源旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430700",
+      "region_text": "湖南省常德市桃源县桃花源镇",
+      "lon": 111.442847,
+      "lat": 28.79315
+    },
+    {
+      "code": "SC_5A_CN_1183",
+      "name": "张家界市武陵源-天门山旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "430800",
+      "region_text": "湖南省张家界市",
+      "lon": 110.402594,
+      "lat": 29.360276
+    },
+    {
+      "code": "SC_5A_CN_1135",
+      "name": "郴州市东江湖旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "431000",
+      "region_text": "湖南省郴州市资兴市王家庄88号",
+      "lon": 113.317574,
+      "lat": 25.871959
+    },
+    {
+      "code": "SC_5A_CN_1087",
+      "name": "湘西州吉首市矮寨•十八洞•德夯大峡谷景区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "433100",
+      "region_text": "湖南省湘西土家族苗族自治州",
+      "lon": 109.593699,
+      "lat": 28.345107
+    },
+    {
+      "code": "SC_5A_CN_26440",
+      "name": "湘西州凤凰古城旅游区",
+      "level": "5A",
+      "province_adcode": "430000",
+      "city_adcode": "433100",
+      "region_text": "湖南省湘西土家族苗族自治州凤凰县沱江镇",
+      "lon": 109.599454,
+      "lat": 27.956867
+    },
+    {
+      "code": "SC_5A_CN_665",
+      "name": "广州市白云区白云山景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440100",
+      "region_text": "广东省广州市白云区同和街道广园中路801号",
+      "lon": 113.293185,
+      "lat": 23.202789
+    },
+    {
+      "code": "SC_5A_CN_715",
+      "name": "广州市番禺区长隆旅游度假区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440100",
+      "region_text": "广东省广州市番禺区汉溪大道东299号",
+      "lon": 113.331839,
+      "lat": 23.005809
+    },
+    {
+      "code": "SC_5A_CN_649",
+      "name": "韶关市仁化县丹霞山景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440200",
+      "region_text": "广东省韶关市仁化县",
+      "lon": 113.727658,
+      "lat": 25.027559
+    },
+    {
+      "code": "SC_5A_CN_688",
+      "name": "深圳市龙华区观澜湖休闲旅游区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440300",
+      "region_text": "广东省深圳市龙华新区观澜高尔夫大道1号",
+      "lon": 114.001993,
+      "lat": 22.702219
+    },
+    {
+      "code": "SC_5A_CN_708",
+      "name": "深圳市南山区华侨城旅游度假区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440300",
+      "region_text": "广东省深圳市南山区",
+      "lon": 113.989928,
+      "lat": 22.543555
+    },
+    {
+      "code": "SC_5A_CN_620",
+      "name": "佛山市顺德区长鹿旅游休博园",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440600",
+      "region_text": "广东省佛山市顺德区建设东路8号",
+      "lon": 113.295229,
+      "lat": 22.884408
+    },
+    {
+      "code": "SC_5A_CN_637",
+      "name": "佛山市南海区西樵山景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440600",
+      "region_text": "广东省佛山市南海区",
+      "lon": 112.983731,
+      "lat": 22.930245
+    },
+    {
+      "code": "SC_5A_CN_500",
+      "name": "江门市开平市开平碉楼文化旅游区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "440700",
+      "region_text": "广东省江门市开平市塘口镇立园内",
+      "lon": 112.586021,
+      "lat": 22.378728
+    },
+    {
+      "code": "SC_5A_CN_509",
+      "name": "肇庆市端州区星湖旅游景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441200",
+      "region_text": "广东省肇庆市端州区文明北路牌坊广场综合楼",
+      "lon": 112.476283,
+      "lat": 23.081657
+    },
+    {
+      "code": "SC_5A_CN_515",
+      "name": "惠州市惠城区惠州西湖旅游景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441300",
+      "region_text": "广东省惠州市惠城区环城西路2号",
+      "lon": 114.403979,
+      "lat": 23.095461
+    },
+    {
+      "code": "SC_5A_CN_606",
+      "name": "惠州市博罗县罗浮山景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441300",
+      "region_text": "广东省惠州市博罗县长宁镇罗浮大道",
+      "lon": 114.074208,
+      "lat": 23.266942
+    },
+    {
+      "code": "SC_5A_CN_674",
+      "name": "梅州市梅县区雁南飞茶田景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441400",
+      "region_text": "广东省梅州市梅县区雁洋镇长教村",
+      "lon": 116.381966,
+      "lat": 24.388232
+    },
+    {
+      "code": "SC_5A_CN_26556",
+      "name": "河源市万绿湖风景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441600",
+      "region_text": "河源市东源县新港镇港中路17号万绿湖风景区",
+      "lon": 114.531722,
+      "lat": 23.823781
+    },
+    {
+      "code": "SC_5A_CN_1194",
+      "name": "阳江市江城区海陵岛大角湾海上丝路旅游区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441700",
+      "region_text": "广东省阳江市江城区海滨路24号附近",
+      "lon": 111.887063,
+      "lat": 21.760659
+    },
+    {
+      "code": "SC_5A_CN_656",
+      "name": "清远市连州市地下河旅游景区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "441800",
+      "region_text": "广东省清远市连州市慧光路181号",
+      "lon": 112.330161,
+      "lat": 25.010584
+    },
+    {
+      "code": "SC_5A_CN_521",
+      "name": "中山市孙中山故里旅游区",
+      "level": "5A",
+      "province_adcode": "440000",
+      "city_adcode": "442000",
+      "region_text": "广东省中山市翠亨村",
+      "lon": 113.536789,
+      "lat": 22.452651
+    },
+    {
+      "code": "SC_5A_CN_286",
+      "name": "南宁市青秀山风景名胜旅游区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "450100",
+      "region_text": "广西壮族自治区南宁市青秀区青山路19号",
+      "lon": 108.395823,
+      "lat": 22.794981
+    },
+    {
+      "code": "SC_5A_CN_26441",
+      "name": "柳州市程阳八寨景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "450200",
+      "region_text": "广西壮族自治区柳州市三江侗族自治县林溪镇平岩村",
+      "lon": 109.647973,
+      "lat": 25.903032
+    },
+    {
+      "code": "SC_5A_CN_284",
+      "name": "桂林市两江四湖•象山景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "450300",
+      "region_text": "广西壮族自治区桂林市象山区滨江路",
+      "lon": 110.302478,
+      "lat": 25.274963
+    },
+    {
+      "code": "SC_5A_CN_287",
+      "name": "桂林市独秀峰•靖江王城景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "450300",
+      "region_text": "广西壮族自治区桂林市秀峰区王城路1号",
+      "lon": 110.305667,
+      "lat": 25.287727
+    },
+    {
+      "code": "SC_5A_CN_290",
+      "name": "桂林市漓江风景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "450300",
+      "region_text": "广西壮族自治区桂林市灵川县",
+      "lon": 110.438262,
+      "lat": 25.153166
+    },
+    {
+      "code": "SC_5A_CN_389",
+      "name": "北海市涠洲岛南湾鳄鱼山景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "450500",
+      "region_text": "广西壮族自治区北海市海城区",
+      "lon": 109.300715,
+      "lat": 21.679604
+    },
+    {
+      "code": "SC_5A_CN_390",
+      "name": "百色市百色起义纪念园景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "451000",
+      "region_text": "广西壮族自治区百色市右江区城东大道112号",
+      "lon": 106.646025,
+      "lat": 23.907336
+    },
+    {
+      "code": "SC_5A_CN_26323",
+      "name": "贺州市黄姚古镇景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "451100",
+      "region_text": "广西壮族自治区贺州市昭平县黄姚镇1号",
+      "lon": 111.21324,
+      "lat": 24.253637
+    },
+    {
+      "code": "SC_5A_CN_26558",
+      "name": "崇左市花山岩画景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "451400",
+      "region_text": "广西壮族自治区崇左市宁明县境内的旅游景区",
+      "lon": 107.071606,
+      "lat": 22.186133
+    },
+    {
+      "code": "SC_5A_CN_391",
+      "name": "崇左市德天跨国瀑布景区",
+      "level": "5A",
+      "province_adcode": "450000",
+      "city_adcode": "451400",
+      "region_text": "崇左市大新县硕龙镇德天村",
+      "lon": 106.735011,
+      "lat": 22.858761
+    },
+    {
+      "code": "SC_5A_CN_26442",
+      "name": "三亚市天涯海角游览区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "460200",
+      "region_text": "海南省三亚市沿海滨西行26公里马岭山下天涯海角景区",
+      "lon": 109.354708,
+      "lat": 18.300971
+    },
+    {
+      "code": "SC_5A_CN_380",
+      "name": "三亚市蜈支洲岛旅游区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "460200",
+      "region_text": "海南省三亚市海棠区林旺镇后海村",
+      "lon": 109.526118,
+      "lat": 18.671918
+    },
+    {
+      "code": "SC_5A_CN_385",
+      "name": "三亚市南山大小洞天旅游区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "460200",
+      "region_text": "海南省三亚市崖州区南山村",
+      "lon": 109.349044,
+      "lat": 18.691304
+    },
+    {
+      "code": "SC_5A_CN_387",
+      "name": "三亚市南山文化旅游区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "460200",
+      "region_text": "海南省三亚市崖州区南山村",
+      "lon": 109.411801,
+      "lat": 18.656434
+    },
+    {
+      "code": "SC_5A_CN_381",
+      "name": "保亭县海南槟榔谷黎苗文化旅游区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "469000",
+      "region_text": "海南省保亭黎族苗族自治县三道镇甘什岭",
+      "lon": 109.67537,
+      "lat": 18.882055
+    },
+    {
+      "code": "SC_5A_CN_382",
+      "name": "陵水县分界洲岛旅游区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "469000",
+      "region_text": "海南省陵水黎族自治县98国道",
+      "lon": 109.789111,
+      "lat": 18.895816
+    },
+    {
+      "code": "SC_5A_CN_384",
+      "name": "保亭县呀诺达雨林文化旅游区",
+      "level": "5A",
+      "province_adcode": "460000",
+      "city_adcode": "469000",
+      "region_text": "海南省保亭黎族苗族自治县三道镇三道广场",
+      "lon": 109.627203,
+      "lat": 19.040516
+    },
+    {
+      "code": "SC_5A_CN_1184",
+      "name": "濯水景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市黔江区濯水镇",
+      "lon": 108.778624,
+      "lat": 29.299416
+    },
+    {
+      "code": "SC_5A_CN_1188",
+      "name": "阿依河景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市彭水苗族土家族自治县绍庆街道",
+      "lon": 108.126989,
+      "lat": 29.157019
+    },
+    {
+      "code": "SC_5A_CN_1196",
+      "name": "龙缸景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市云阳县清水土家族自治乡",
+      "lon": 108.980209,
+      "lat": 30.712292
+    },
+    {
+      "code": "SC_5A_CN_1211",
+      "name": "四面山景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市江津区四面山镇",
+      "lon": 106.486508,
+      "lat": 28.720354
+    },
+    {
+      "code": "SC_5A_CN_1222",
+      "name": "金佛山景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市南川区三泉镇",
+      "lon": 107.110746,
+      "lat": 29.158193
+    },
+    {
+      "code": "SC_5A_CN_1227",
+      "name": "万盛黑山谷-龙鳞石海风景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市綦江区万盛经开区黑山镇",
+      "lon": 106.978844,
+      "lat": 28.870914
+    },
+    {
+      "code": "SC_5A_CN_1238",
+      "name": "桃花源旅游景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市酉阳土家族苗族自治县龙泉大道",
+      "lon": 108.758913,
+      "lat": 28.864319
+    },
+    {
+      "code": "SC_5A_CN_1247",
+      "name": "喀斯特旅游区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市武隆区土坎镇银杏大道32号",
+      "lon": 107.74164,
+      "lat": 29.460274
+    },
+    {
+      "code": "SC_5A_CN_1259",
+      "name": "小三峡-小小三峡旅游区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "小三峡：重庆市巫山县宁江路       小小三峡：重庆市巫山县大宁河滴翠峡马渡河上",
+      "lon": 109.894762,
+      "lat": 31.086327
+    },
+    {
+      "code": "SC_5A_CN_1272",
+      "name": "大足石刻景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市大足区",
+      "lon": 105.717461,
+      "lat": 29.718162
+    },
+    {
+      "code": "SC_5A_CN_26324",
+      "name": "白帝城•瞿塘峡景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市奉节县白帝镇",
+      "lon": 109.583808,
+      "lat": 31.047874
+    },
+    {
+      "code": "SC_5A_CN_26443",
+      "name": "武陵山大裂谷景区",
+      "level": "5A",
+      "province_adcode": "500000",
+      "city_adcode": "500100",
+      "region_text": "重庆市涪陵区武陵乡",
+      "lon": 107.585789,
+      "lat": 29.495731
     },
     {
       "code": "SC_4A_DUFU",
@@ -54,8 +2687,948 @@
       "province_adcode": "510000",
       "city_adcode": "510100",
       "region_text": "四川省成都市青羊区",
-      "lon": 104.0280,
-      "lat": 30.6600
+      "lon": 104.028,
+      "lat": 30.66
+    },
+    {
+      "code": "SC_4A_WUHOUCI",
+      "name": "成都武侯祠博物馆",
+      "level": "4A",
+      "province_adcode": "510000",
+      "city_adcode": "510100",
+      "region_text": "四川省成都市武侯区",
+      "lon": 104.048,
+      "lat": 30.646
+    },
+    {
+      "code": "SC_5A_CN_26325",
+      "name": "成都市安仁古镇景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "510100",
+      "region_text": "四川省成都市大邑县迎宾路",
+      "lon": 103.63057,
+      "lat": 30.510789
+    },
+    {
+      "code": "SC_5A_CN_26559",
+      "name": "成都市天台山景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "510100",
+      "region_text": "四川省成都市邛崃市天台山镇",
+      "lon": 103.132781,
+      "lat": 30.283941
+    },
+    {
+      "code": "SC_5A_CN_313",
+      "name": "成都市青城山-都江堰旅游景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "510100",
+      "region_text": "成都市都江堰市",
+      "lon": 103.622111,
+      "lat": 31.001763
+    },
+    {
+      "code": "SC_5A_CN_299",
+      "name": "绵阳市羌城旅游区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "510700",
+      "region_text": "绵阳市北川羌族自治县任家坪村",
+      "lon": 104.456375,
+      "lat": 31.819425
+    },
+    {
+      "code": "SC_5A_CN_296",
+      "name": "广元市剑门蜀道剑门关旅游景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "510800",
+      "region_text": "广元市剑阁县剑门关镇",
+      "lon": 105.572042,
+      "lat": 32.196942
+    },
+    {
+      "code": "SC_5A_CN_309",
+      "name": "乐山市乐山大佛景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511100",
+      "region_text": "乐山市市中区泊水街街道",
+      "lon": 103.779852,
+      "lat": 29.553048
+    },
+    {
+      "code": "SC_5A_CN_311",
+      "name": "乐山市峨眉山景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511100",
+      "region_text": "乐山市峨眉山市黄湾镇",
+      "lon": 103.356304,
+      "lat": 29.573827
+    },
+    {
+      "code": "SC_5A_CN_292",
+      "name": "南充市朱德故里景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511300",
+      "region_text": "南充市仪陇县马鞍镇大湾路47号",
+      "lon": 106.608353,
+      "lat": 31.468248
+    },
+    {
+      "code": "SC_5A_CN_302",
+      "name": "南充市阆中古城旅游景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511300",
+      "region_text": "南充市阆中市阆水中路33号",
+      "lon": 105.97767,
+      "lat": 31.58086
+    },
+    {
+      "code": "SC_5A_CN_304",
+      "name": "广安市邓小平故里旅游区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511600",
+      "region_text": "广安市广安区协兴镇牌坊村",
+      "lon": 106.643279,
+      "lat": 30.525267
+    },
+    {
+      "code": "SC_5A_CN_288",
+      "name": "雅安市碧峰峡旅游景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511800",
+      "region_text": "雅安市雨城区碧峰峡镇",
+      "lon": 102.997037,
+      "lat": 30.078428
+    },
+    {
+      "code": "SC_5A_CN_285",
+      "name": "巴中市光雾山旅游景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "511900",
+      "region_text": "巴中市南江县光雾山镇",
+      "lon": 106.866943,
+      "lat": 32.720751
+    },
+    {
+      "code": "SC_5A_CN_26444",
+      "name": "阿坝州四姑娘山景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513200",
+      "region_text": "四川省阿坝藏族羌族自治州小金县四姑娘山镇",
+      "lon": 102.818742,
+      "lat": 31.035123
+    },
+    {
+      "code": "SC_5A_CN_297",
+      "name": "阿坝州汶川特别旅游区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513200",
+      "region_text": "阿坝藏族羌族自治州汶川县水磨镇",
+      "lon": 103.427301,
+      "lat": 30.937221
+    },
+    {
+      "code": "SC_5A_CN_306",
+      "name": "阿坝州黄龙风景名胜区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513200",
+      "region_text": "阿坝藏族羌族自治州松潘县黄龙乡",
+      "lon": 103.839658,
+      "lat": 32.748974
+    },
+    {
+      "code": "SC_5A_JIUZHAIGOU",
+      "name": "九寨沟风景名胜区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513200",
+      "region_text": "四川省阿坝藏族羌族自治州九寨沟县",
+      "lon": 103.9186,
+      "lat": 33.26
+    },
+    {
+      "code": "SC_5A_CN_283",
+      "name": "甘孜州稻城亚丁旅游景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513300",
+      "region_text": "四川省甘孜藏族自治州稻城县香格里拉镇亚丁村",
+      "lon": 100.293273,
+      "lat": 28.464938
+    },
+    {
+      "code": "SC_5A_CN_291",
+      "name": "甘孜州海螺沟景区",
+      "level": "5A",
+      "province_adcode": "510000",
+      "city_adcode": "513300",
+      "region_text": "甘孜藏族自治州泸定县磨西镇磨西古街348号",
+      "lon": 102.12944,
+      "lat": 29.652451
+    },
+    {
+      "code": "SC_5A_CN_1325",
+      "name": "贵阳市花溪区青岩古镇景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520100",
+      "region_text": "贵阳市花溪区青岩交通路",
+      "lon": 106.692629,
+      "lat": 26.337982
+    },
+    {
+      "code": "SC_5A_CN_1291",
+      "name": "遵义市赤水市赤水丹霞旅游区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520300",
+      "region_text": "遵义市赤水市复兴镇",
+      "lon": 105.739586,
+      "lat": 28.542853
+    },
+    {
+      "code": "SC_5A_CN_1370",
+      "name": "安顺市西秀区龙宫景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520400",
+      "region_text": "安顺市西秀区龙宫镇",
+      "lon": 105.88403,
+      "lat": 26.112673
+    },
+    {
+      "code": "SC_5A_CN_1386",
+      "name": "安顺市黄果树瀑布景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520400",
+      "region_text": "安顺市关岭布依族苗族自治县其他宁布依族苗族自治县境内白水河上游",
+      "lon": 105.679142,
+      "lat": 25.985778
+    },
+    {
+      "code": "SC_5A_CN_1354",
+      "name": "毕节市黔西县百里杜鹃景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520500",
+      "region_text": "毕节市大方县普底乡",
+      "lon": 105.931775,
+      "lat": 27.209884
+    },
+    {
+      "code": "SC_5A_CN_26326",
+      "name": "毕节市织金洞景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520500",
+      "region_text": "贵州省毕节市织金县官寨苗族乡",
+      "lon": 105.908362,
+      "lat": 26.774257
+    },
+    {
+      "code": "SC_5A_CN_1313",
+      "name": "铜仁市江口县梵净山旅游区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "520600",
+      "region_text": "铜仁市江口县太平镇",
+      "lon": 108.780961,
+      "lat": 27.846663
+    },
+    {
+      "code": "SC_5A_CN_26560",
+      "name": "黔西南州万峰林景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "522300",
+      "region_text": "贵州省黔西南布依族苗族自治州兴义市",
+      "lon": 104.930256,
+      "lat": 24.999408
+    },
+    {
+      "code": "SC_5A_CN_1300",
+      "name": "黔东南州镇远县镇远古城旅游景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "522600",
+      "region_text": "黔东南苗族侗族自治州镇远县西门街与和平街交汇处附近西",
+      "lon": 108.42516,
+      "lat": 27.055783
+    },
+    {
+      "code": "SC_5A_CN_1336",
+      "name": "黔南布依族苗族自治州荔波县樟江景区",
+      "level": "5A",
+      "province_adcode": "520000",
+      "city_adcode": "522700",
+      "region_text": "黔南布依族苗族自治州荔波县瑶山瑶族乡",
+      "lon": 107.892801,
+      "lat": 25.425822
+    },
+    {
+      "code": "SC_5A_CN_480",
+      "name": "昆明市昆明世博园景区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "530100",
+      "region_text": "云南省昆明市盘龙区世博路10号",
+      "lon": 102.769359,
+      "lat": 25.080626
+    },
+    {
+      "code": "SC_5A_CN_563",
+      "name": "昆明市石林风景区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "530100",
+      "region_text": "云南省昆明市石林彝族自治县石林中路",
+      "lon": 103.330054,
+      "lat": 24.817625
+    },
+    {
+      "code": "SC_5A_CN_26445",
+      "name": "腾冲市和顺古镇景区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "530500",
+      "region_text": "云南省保山市腾冲市和顺古镇景区",
+      "lon": 98.465504,
+      "lat": 25.01266
+    },
+    {
+      "code": "SC_5A_CN_457",
+      "name": "保山市火山热海旅游区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "530500",
+      "region_text": "云南省保山市腾冲县新村城",
+      "lon": 98.447149,
+      "lat": 24.953077
+    },
+    {
+      "code": "SC_5A_CN_525",
+      "name": "丽江市丽江古城景区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "530700",
+      "region_text": "云南省丽江市古城区纳西族自治县东大街1号",
+      "lon": 100.248143,
+      "lat": 26.871365
+    },
+    {
+      "code": "SC_5A_CN_552",
+      "name": "丽江市玉龙雪山景区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "530700",
+      "region_text": "云南省丽江市玉龙纳西族自治县",
+      "lon": 100.210479,
+      "lat": 27.140138
+    },
+    {
+      "code": "SC_5A_CN_451",
+      "name": "文山州普者黑旅游景区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "532600",
+      "region_text": "云南省文山壮族苗族自治州丘北县",
+      "lon": 104.138715,
+      "lat": 24.12162
+    },
+    {
+      "code": "SC_5A_CN_539",
+      "name": "西双版纳州中科院西双版纳热带植物园",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "532800",
+      "region_text": "云南省西双版纳傣族自治州勐腊县勐仑镇葫芦岛",
+      "lon": 101.262951,
+      "lat": 21.931604
+    },
+    {
+      "code": "SC_5A_CN_507",
+      "name": "大理州崇圣寺三塔文化旅游区",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "532900",
+      "region_text": "云南省大理白族自治州大理市中和镇三文笔村",
+      "lon": 100.149979,
+      "lat": 25.710056
+    },
+    {
+      "code": "SC_5A_CN_494",
+      "name": "迪庆州普达措国家公园",
+      "level": "5A",
+      "province_adcode": "530000",
+      "city_adcode": "533400",
+      "region_text": "云南省迪庆藏族自治州香格里拉市红坡村东环线",
+      "lon": 99.913131,
+      "lat": 27.808283
+    },
+    {
+      "code": "SC_5A_CN_618",
+      "name": "拉萨市大昭寺景区",
+      "level": "5A",
+      "province_adcode": "540000",
+      "city_adcode": "540100",
+      "region_text": "西藏自治区拉萨市城关区八角街八廓西街28号附近",
+      "lon": 91.139963,
+      "lat": 29.656004
+    },
+    {
+      "code": "SC_5A_CN_632",
+      "name": "拉萨市布达拉宫景区",
+      "level": "5A",
+      "province_adcode": "540000",
+      "city_adcode": "540100",
+      "region_text": "西藏自治区拉萨市城关区北京中路宫前巷35号",
+      "lon": 91.125038,
+      "lat": 29.660346
+    },
+    {
+      "code": "SC_5A_CN_597",
+      "name": "日喀则市扎什伦布寺景区",
+      "level": "5A",
+      "province_adcode": "540000",
+      "city_adcode": "540200",
+      "region_text": "西藏自治区日喀则市几吉朗卡路1号",
+      "lon": 88.879074,
+      "lat": 29.2694
+    },
+    {
+      "code": "SC_5A_CN_575",
+      "name": "林芝市雅鲁藏布大峡谷景区",
+      "level": "5A",
+      "province_adcode": "540000",
+      "city_adcode": "540400",
+      "region_text": "西藏自治区林芝市米林县",
+      "lon": 94.944433,
+      "lat": 29.619023
+    },
+    {
+      "code": "SC_5A_CN_604",
+      "name": "林芝市巴松措景区",
+      "level": "5A",
+      "province_adcode": "540000",
+      "city_adcode": "540400",
+      "region_text": "西藏自治区林芝市工布江达县",
+      "lon": 93.974339,
+      "lat": 30.014093
+    },
+    {
+      "code": "SC_5A_CN_1031",
+      "name": "西安市大雁塔-大唐芙蓉园景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610100",
+      "region_text": "陕西省西安市雁塔区",
+      "lon": 108.978798,
+      "lat": 34.223141
+    },
+    {
+      "code": "SC_5A_CN_1091",
+      "name": "西安市华清宫景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610100",
+      "region_text": "陕西省西安市临潼区华清路38号",
+      "lon": 109.219938,
+      "lat": 34.370451
+    },
+    {
+      "code": "SC_5A_CN_1108",
+      "name": "西安市秦始皇帝陵博物院景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610100",
+      "region_text": "陕西省西安市临潼区秦陵北路",
+      "lon": 109.29079,
+      "lat": 34.394463
+    },
+    {
+      "code": "SC_5A_CN_914",
+      "name": "西安市大明宫旅游景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610100",
+      "region_text": "陕西省西安市新城区自强东路585号",
+      "lon": 108.977621,
+      "lat": 34.297789
+    },
+    {
+      "code": "SC_5A_CN_940",
+      "name": "西安市城墙•碑林历史文化景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610100",
+      "region_text": "陕西省西安市碑林区南大街",
+      "lon": 108.977354,
+      "lat": 34.265569
+    },
+    {
+      "code": "SC_5A_CN_1016",
+      "name": "宝鸡市法门文化景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610300",
+      "region_text": "陕西省宝鸡市扶风县法门镇",
+      "lon": 107.908118,
+      "lat": 34.440763
+    },
+    {
+      "code": "SC_5A_CN_953",
+      "name": "宝鸡市太白山旅游景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610300",
+      "region_text": "陕西省宝鸡市眉县汤峪镇中心大道与迎宾大道交叉口",
+      "lon": 107.91526,
+      "lat": 34.138888
+    },
+    {
+      "code": "SC_5A_CN_26561",
+      "name": "咸阳市乾陵景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610400",
+      "region_text": "咸阳市乾县城关镇312国道",
+      "lon": 108.226645,
+      "lat": 34.574647
+    },
+    {
+      "code": "SC_5A_CN_1067",
+      "name": "渭南市华山风景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610500",
+      "region_text": "陕西省渭南市华阴市华山镇",
+      "lon": 110.108226,
+      "lat": 34.532844
+    },
+    {
+      "code": "SC_5A_CN_1080",
+      "name": "延安市黄帝陵景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610600",
+      "region_text": "陕西省延安市黄陵县东关179号",
+      "lon": 109.281748,
+      "lat": 35.58673
+    },
+    {
+      "code": "SC_5A_CN_26330",
+      "name": "黄河壶口瀑布旅游区(陕西省延安市·山西省临汾市)",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610600",
+      "region_text": "陕西省延安市宜川县壶口镇",
+      "lon": 110.47329,
+      "lat": 36.077286
+    },
+    {
+      "code": "SC_5A_CN_26446",
+      "name": "延安市延川黄河乾坤湾景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610600",
+      "region_text": "陕西延安市延川县乾坤湾镇",
+      "lon": 110.421374,
+      "lat": 36.725419
+    },
+    {
+      "code": "SC_5A_CN_926",
+      "name": "延安市延安革命纪念地景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "610600",
+      "region_text": "陕西省延安市宝塔区王家坪路",
+      "lon": 109.484034,
+      "lat": 36.614936
+    },
+    {
+      "code": "SC_5A_CN_997",
+      "name": "商洛市金丝峡景区",
+      "level": "5A",
+      "province_adcode": "610000",
+      "city_adcode": "611000",
+      "region_text": "陕西省商洛市商南县金丝峡镇",
+      "lon": 110.585101,
+      "lat": 33.456314
+    },
+    {
+      "code": "SC_5A_CN_901",
+      "name": "嘉峪关市嘉峪关文物景区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "620200",
+      "region_text": "嘉峪关市辖区关城文物管理处",
+      "lon": 98.221721,
+      "lat": 39.807534
+    },
+    {
+      "code": "SC_5A_CN_875",
+      "name": "天水市麦积山景区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "620500",
+      "region_text": "天水市麦积区麦积镇",
+      "lon": 106.008607,
+      "lat": 34.371083
+    },
+    {
+      "code": "SC_5A_CN_837",
+      "name": "张掖市七彩丹霞景区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "620700",
+      "region_text": "张掖市肃南裕固族自治县",
+      "lon": 100.073731,
+      "lat": 38.979327
+    },
+    {
+      "code": "SC_5A_CN_887",
+      "name": "平凉市崆峒山风景名胜区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "620800",
+      "region_text": "平凉市崆峒区崆峒镇",
+      "lon": 105.659367,
+      "lat": 35.442341
+    },
+    {
+      "code": "SC_5A_CN_854",
+      "name": "酒泉市鸣沙山月牙泉景区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "620900",
+      "region_text": "酒泉市敦煌市月牙泉镇",
+      "lon": 94.681563,
+      "lat": 40.102448
+    },
+    {
+      "code": "SC_5A_CN_26327",
+      "name": "陇南市官鹅沟景区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "621200",
+      "region_text": "甘肃省陇南市宕昌县城关镇官鹅村",
+      "lon": 104.39915,
+      "lat": 34.016357
+    },
+    {
+      "code": "SC_5A_CN_812",
+      "name": "临夏州炳灵寺世界文化遗产旅游区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "622900",
+      "region_text": "临夏回族自治州永靖县",
+      "lon": 103.742572,
+      "lat": 36.021258
+    },
+    {
+      "code": "SC_5A_CN_26562",
+      "name": "甘南州冶力关旅游区",
+      "level": "5A",
+      "province_adcode": "620000",
+      "city_adcode": "623000",
+      "region_text": "甘肃省甘南藏族自治州临潭县冶力关镇滨河北路",
+      "lon": 103.628622,
+      "lat": 35.019003
+    },
+    {
+      "code": "SC_5A_CN_1153",
+      "name": "西宁市塔尔寺景区",
+      "level": "5A",
+      "province_adcode": "630000",
+      "city_adcode": "630100",
+      "region_text": "青海省西宁市湟中县鲁沙尔镇金塔路56号",
+      "lon": 101.575088,
+      "lat": 36.498621
+    },
+    {
+      "code": "SC_5A_CN_1143",
+      "name": "海东市互助土族故土园旅游区",
+      "level": "5A",
+      "province_adcode": "630000",
+      "city_adcode": "630200",
+      "region_text": "青海省海东市互助土族自治县威远镇天佑德大道",
+      "lon": 101.953566,
+      "lat": 36.83836
+    },
+    {
+      "code": "SC_5A_CN_1119",
+      "name": "海北州阿咪东索景区",
+      "level": "5A",
+      "province_adcode": "630000",
+      "city_adcode": "632200",
+      "region_text": "青海省海北藏族自治州祁连县城东南2公里处",
+      "lon": 100.327125,
+      "lat": 38.105155
+    },
+    {
+      "code": "SC_5A_CN_1168",
+      "name": "青海湖风景区",
+      "level": "5A",
+      "province_adcode": "630000",
+      "city_adcode": "632500",
+      "region_text": "青海省海南藏族自治州共和县",
+      "lon": 100.620492,
+      "lat": 36.562486
+    },
+    {
+      "code": "SC_5A_CN_1433",
+      "name": "银川市宁夏镇北堡西部影视城",
+      "level": "5A",
+      "province_adcode": "640000",
+      "city_adcode": "640100",
+      "region_text": "宁夏回族自治区银川市西夏区镇北堡镇",
+      "lon": 106.074791,
+      "lat": 38.623035
+    },
+    {
+      "code": "SC_5A_CN_1435",
+      "name": "银川市水洞沟旅游区",
+      "level": "5A",
+      "province_adcode": "640000",
+      "city_adcode": "640100",
+      "region_text": "宁夏回族自治区银川市灵武市临河镇鄂托克前旗",
+      "lon": 106.515563,
+      "lat": 38.296135
+    },
+    {
+      "code": "SC_5A_CN_1437",
+      "name": "石嘴山市沙湖旅游景区",
+      "level": "5A",
+      "province_adcode": "640000",
+      "city_adcode": "640200",
+      "region_text": "宁夏回族自治区石嘴山市平罗县姚沙公路",
+      "lon": 106.397047,
+      "lat": 38.830852
+    },
+    {
+      "code": "SC_5A_CN_26447",
+      "name": "吴忠市青铜峡黄河大峡谷旅游区",
+      "level": "5A",
+      "province_adcode": "640000",
+      "city_adcode": "640300",
+      "region_text": "宁夏吴忠市青铜峡市青铜峡镇",
+      "lon": 106.006717,
+      "lat": 37.895592
+    },
+    {
+      "code": "SC_5A_CN_26563",
+      "name": "固原市六盘山红军长征旅游区",
+      "level": "5A",
+      "province_adcode": "640000",
+      "city_adcode": "640400",
+      "region_text": "宁夏回族自治区固原市隆德县东侧",
+      "lon": 106.20037,
+      "lat": 35.673415
+    },
+    {
+      "code": "SC_5A_CN_1442",
+      "name": "中卫市沙坡头旅游景区",
+      "level": "5A",
+      "province_adcode": "640000",
+      "city_adcode": "640500",
+      "region_text": "宁夏回族自治区中卫市城沙坡头区迎水桥镇",
+      "lon": 105.005776,
+      "lat": 37.478011
+    },
+    {
+      "code": "SC_5A_CN_338",
+      "name": "乌鲁木齐市天山大峡谷",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "650100",
+      "region_text": "新疆维吾尔自治区乌鲁木齐市乌鲁木齐县板房沟",
+      "lon": 87.448685,
+      "lat": 43.499388
+    },
+    {
+      "code": "SC_5A_CN_322",
+      "name": "克拉玛依市世界魔鬼城景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "650200",
+      "region_text": "新疆维吾尔自治区克拉玛依市乌尔禾区龙脊路200号",
+      "lon": 85.754111,
+      "lat": 46.136384
+    },
+    {
+      "code": "SC_5A_CN_354",
+      "name": "吐鲁番市葡萄沟风景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "650400",
+      "region_text": "新疆维吾尔自治区吐鲁番市高昌区",
+      "lon": 89.249626,
+      "lat": 43.005375
+    },
+    {
+      "code": "SC_5A_CN_26328",
+      "name": "昌吉回族自治州江布拉克景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "652300",
+      "region_text": "新疆维吾尔自治区昌吉回族自治州奇台县",
+      "lon": 89.732454,
+      "lat": 43.654124
+    },
+    {
+      "code": "SC_5A_CN_355",
+      "name": "昌吉回族自治州天山天池风景名胜区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "652300",
+      "region_text": "新疆维吾尔自治区昌吉州阜康市",
+      "lon": 88.073918,
+      "lat": 44.108996
+    },
+    {
+      "code": "SC_5A_CN_316",
+      "name": "博尔塔拉蒙古自治州赛里木湖景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "652700",
+      "region_text": "新疆维吾尔族自治区博尔塔拉蒙古自治州博乐市",
+      "lon": 81.401139,
+      "lat": 44.612755
+    },
+    {
+      "code": "SC_5A_CN_331",
+      "name": "巴音郭楞蒙古自治州巴音布鲁克景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "652800",
+      "region_text": "新疆维吾尔自治区巴音郭楞蒙古自治州和静县",
+      "lon": 84.439264,
+      "lat": 42.769767
+    },
+    {
+      "code": "SC_5A_CN_343",
+      "name": "巴音郭楞蒙古自治州博斯腾湖景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "652800",
+      "region_text": "新疆维吾尔巴音郭楞蒙古自治州博湖县",
+      "lon": 86.364754,
+      "lat": 41.805435
+    },
+    {
+      "code": "SC_5A_CN_26564",
+      "name": "阿克苏地区天山托木尔景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "652900",
+      "region_text": "新疆维吾尔自治区阿克苏区地区的温宿县",
+      "lon": 80.558971,
+      "lat": 41.725426
+    },
+    {
+      "code": "SC_5A_CN_324",
+      "name": "喀什地区帕米尔旅游区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "653100",
+      "region_text": "新疆喀什地区塔什库尔干塔吉克自治县中巴友谊路",
+      "lon": 75.230587,
+      "lat": 37.787016
+    },
+    {
+      "code": "SC_5A_CN_335",
+      "name": "喀什地区喀什古城景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "653100",
+      "region_text": "新疆维吾尔自治区喀什地区喀什市亚瓦格路10号",
+      "lon": 76.001757,
+      "lat": 39.483206
+    },
+    {
+      "code": "SC_5A_CN_346",
+      "name": "喀什地区金湖杨景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "653100",
+      "region_text": "新疆维吾尔自治区喀什地区泽普县",
+      "lon": 76.987903,
+      "lat": 38.035954
+    },
+    {
+      "code": "SC_5A_CN_334",
+      "name": "伊犁哈萨克自治州喀拉峻景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "654000",
+      "region_text": "新疆维吾尔自治区伊犁哈萨克自治州特克斯县276乡道南",
+      "lon": 82.044236,
+      "lat": 43.104481
+    },
+    {
+      "code": "SC_5A_CN_349",
+      "name": "伊犁哈萨克自治州那拉提旅游风景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "654000",
+      "region_text": "新疆维吾尔自治区伊犁哈萨克自治州新源县那拉提镇",
+      "lon": 84.032821,
+      "lat": 43.325552
+    },
+    {
+      "code": "SC_5A_CN_328",
+      "name": "兵团十师185团白沙湖景区（阿勒泰地区）",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "654300",
+      "region_text": "新疆维吾尔自治区阿勒泰地区新疆生产建设兵团十师185团三连",
+      "lon": 87.787041,
+      "lat": 47.575892
+    },
+    {
+      "code": "SC_5A_CN_348",
+      "name": "阿勒泰地区可可托海景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "654300",
+      "region_text": "新疆维吾尔自治区阿勒泰地区富蕴县可可托海镇东南5公里处",
+      "lon": 89.875277,
+      "lat": 47.216809
+    },
+    {
+      "code": "SC_5A_CN_350",
+      "name": "阿勒泰地区喀纳斯景区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "654300",
+      "region_text": "新疆维吾尔自治区阿勒泰地区布尔津县",
+      "lon": 87.138377,
+      "lat": 48.513535
+    },
+    {
+      "code": "SC_5A_CN_319",
+      "name": "兵团阿拉尔市塔克拉玛干•三五九旅文化旅游区",
+      "level": "5A",
+      "province_adcode": "650000",
+      "city_adcode": "659000",
+      "region_text": "新疆维吾尔自治区阿拉尔市",
+      "lon": 81.281538,
+      "lat": 40.54896
     }
   ]
 }
