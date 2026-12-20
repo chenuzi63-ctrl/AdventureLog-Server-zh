@@ -1,0 +1,10 @@
+# Compose override for the China edition: build the local image from docker/Dockerfile
+# instead of pulling the upstream prebuilt image.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.china.yml up -d --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: aio
+    image: adventurelog-china:local

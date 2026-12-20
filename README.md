@@ -1,3 +1,104 @@
+# 旅迹 · AdventureLog 中国定制版（服务端）
+
+> **简体中文** · [English README ↓](#english-readme)
+
+「旅迹」服务端基于开源旅行记录项目 [AdventureLog](https://github.com/seanmorley15/AdventureLog)（上游 v0.14.0）深度定制，在完整保留上游地点、行程、地图、协作与世界旅行能力的基础上，新增面向国内出行的 `china_ext` 扩展模块。
+
+## 🇨🇳 `china_ext` 扩展能力
+
+- **全国 34 省级行政区空间点亮**：内置 34 个省级行政区 WGS-84 边界多边形（GeoJSON），基于 PostGIS `ST_Contains` 做点到面匹配；重复到访不会重复计数。
+- **359 处 5A 景区目录**：全国 5A 级景区静态目录（另含 2 条既有 4A 种子），支持按等级、省份与打卡状态筛选。
+- **39 条高铁与 27 条国道目录**：交通线路打卡校验与目录接口，足迹统计会剔除无效线路编码。
+- **首页聚合**：`/api/china/home-dashboard/` 一次返回下一段行程、近两日交通/住宿/预约日程、预算摘要与足迹摘要，各子模块独立降级、互不阻塞。
+- **天气与行前清单代理**：`/api/china/weather/` 聚合高德实况与预报并做分级缓存；`/api/china/packing-templates/` 提供 6 套国内行前清单模板。
+- **地图代理**：`/api/china/map/search/` 与 `/api/china/map/reverse/` 封装高德 POI 搜索与逆地理编码，自动处理 WGS-84 ↔ GCJ-02 坐标转换，上游不可用时回退到 OSM 并标记 `degraded`。
+- **行程扩展与人民币预算**：按天行程、交通、住宿、笔记、清单扩展接口；旅行预算与费用以人民币（CNY）整数分记账，支持分类限额与实时汇总。
+- **健康检查**：`/api/china/health/` 返回扩展状态与 PostGIS 可用性。
+
+## 🚀 自托管部署
+
+### 环境要求
+
+- Docker Engine + Docker Compose v2
+- PostgreSQL 16 + PostGIS 3.5（仓库根目录 `docker-compose.yml` 已内置 `postgis/postgis:16-3.5`）
+- 首次启动建议至少 2 GB 内存
+
+### 配置环境变量
+
+```bash
+cp .env.example .env
+```
+
+按需修改 `.env` 中的关键项：
+
+| 变量 | 说明 |
+| --- | --- |
+| `POSTGRES_PASSWORD` | 数据库密码（必填，请改成强密码） |
+| `SITE_URL` | 对外访问地址，例如 `https://your-server.example.com` |
+| `HOST_PORT` | 宿主机映射端口（默认 `8015`） |
+| `DJANGO_ADMIN_USERNAME` / `DJANGO_ADMIN_PASSWORD` | 首次启动管理员账号；密码留空则随机生成并打印在日志中 |
+| `AMAP_API_KEY` | 高德 Web 服务 Key，供 `china_ext` 天气代理与地图代理使用；未配置时地图搜索/逆地理编码回退 OSM，天气接口返回降级提示。请填入你自己的 Key，不要提交到仓库 |
+
+### 启动与数据库迁移
+
+仓库根目录的 `docker-compose.yml` 默认拉取上游预构建镜像；要运行本仓库的中国定制代码，请叠加 `docker-compose.china.yml`，用本仓库 `docker/Dockerfile` 在本地构建 `aio` 镜像后启动：
+
+```bash
+# 构建包含 china_ext 的中国定制镜像并启动（数据库迁移由容器入口自动执行：python manage.py migrate）
+docker compose -f docker-compose.yml -f docker-compose.china.yml up -d --build
+```
+
+首次启动后，容器入口会自动执行 `python manage.py migrate`、创建管理员并拉取国家/地区数据；管理员初始密码若未在 `.env` 中设置，会随机生成并打印在 `docker compose logs app` 中。
+
+如需手动执行迁移（例如在容器内或本地开发环境）：
+
+```bash
+# 容器内（工作目录 /code）
+python manage.py migrate
+
+# 本地源码环境（工作目录 backend/server）
+python manage.py migrate
+```
+
+### 一键幂等导入静态数据
+
+`china_ext` 的行政区划、景区与交通目录不会随迁移自动写入，需执行一次幂等导入命令（可重复执行，按 `adcode` / `code` 更新既有记录）：
+
+```bash
+# 容器内（工作目录 /code）
+python manage.py import_china_static_data
+
+# 本地源码环境（工作目录 backend/server）
+python manage.py import_china_static_data
+```
+
+该命令会导入 `china_ext/data/` 下的 34 省级行政区边界与中心点、359 处 5A 景区及 2 条 4A 种子、39 条高铁与 27 条国道目录。可用以下命令在不依赖 Django 与数据库的情况下校验静态数据：
+
+```bash
+python3 china_ext/data/validate_static_data.py
+```
+
+如需从已有地点回填省市县级足迹，可执行：
+
+```bash
+python manage.py backfill_china_footprints --batch-size 500
+```
+
+## 📄 数据来源与协议
+
+- `backend/server/china_ext/data/china_regions.geojson.meta.json` 完整记录了省界多边形的数据来源（DataV.GeoAtlas / AMap Open Platform）、服务条款链接、坐标系（WGS-84）、SHA-256 校验和与 GCJ-02 → WGS-84 转换说明。
+- 景区目录与交通目录的来源、版本与许可信息分别记录在 `scenic_spots.json` 与 `transport_catalog.json` 的 `meta` 字段中，详见 `backend/server/china_ext/data/README.md`。
+
+## 🙏 上游致谢与协议
+
+本项目基于 [seanmorley15/AdventureLog](https://github.com/seanmorley15/AdventureLog) 深度定制，遵循上游 **GNU General Public License v3.0**，完整协议见 [LICENSE](LICENSE)。感谢上游作者 Sean Morley 与 AdventureLog 社区。
+
+---
+
+<a id="english-readme"></a>
+
+## English README
+
 <div align="center">
 
 <img src="brand/adventurelog.png" alt="AdventureLog logo" width="120" />
