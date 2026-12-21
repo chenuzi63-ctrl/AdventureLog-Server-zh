@@ -127,4 +127,5 @@ TAGS = [
     {'name': 'Integrations', 'description': 'Immich, Strava, Wanderer and Endurain.'},
     {'name': 'Billing', 'description': 'Subscriptions on hosted (cloud) servers.'},
     {'name': 'Server', 'description': 'Information about this server.'},
+    {'name': 'china', 'description': 'China edition extensions.'},
 ]

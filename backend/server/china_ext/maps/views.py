@@ -1,11 +1,28 @@
 """Authenticated REST endpoints for the map provider proxies."""
 
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from china_ext.openapi import (
+    CHINA_TAG,
+    MapReverseResponseSerializer,
+    MapSearchResponseSerializer,
+    MapSearchUnavailableSerializer,
+)
 from china_ext.utils.http import UpstreamError
+from china_ext.throttling import ChinaMapReverseThrottle, ChinaMapSearchThrottle
 from .services import reverse_geocode, search_places
+
+_UNAVAILABLE = OpenApiResponse(
+    response=MapSearchUnavailableSerializer,
+    description='Both map providers failed. No provider detail or key is returned.',
+)
+_REVERSE_UNAVAILABLE = OpenApiResponse(
+    response=MapReverseResponseSerializer,
+    description='Both map providers failed. No provider detail or key is returned.',
+)
 
 
 class MapSearchQuerySerializer(serializers.Serializer):
@@ -31,7 +48,21 @@ class MapReverseQuerySerializer(serializers.Serializer):
 
 
 class MapSearchView(APIView):
+    throttle_classes = [ChinaMapSearchThrottle]
+    openapi_tags = [CHINA_TAG]
+    serializer_class = MapSearchQuerySerializer
+
+    @extend_schema(
+        parameters=[MapSearchQuerySerializer],
+        responses={200: MapSearchResponseSerializer, 503: _UNAVAILABLE},
+    )
     def get(self, request):
+        """Search places in China
+
+        Healthy AMap results are cached for 10 minutes per `(q, city, page, size)`. When AMap
+        fails the answer comes from OpenStreetMap with `degraded: true`, and that answer is not
+        cached. Coordinates are always WGS-84.
+        """
         query = MapSearchQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         values = query.validated_data
@@ -51,7 +82,20 @@ class MapSearchView(APIView):
 
 
 class MapReverseView(APIView):
+    throttle_classes = [ChinaMapReverseThrottle]
+    openapi_tags = [CHINA_TAG]
+    serializer_class = MapReverseQuerySerializer
+
+    @extend_schema(
+        parameters=[MapReverseQuerySerializer],
+        responses={200: MapReverseResponseSerializer, 503: _REVERSE_UNAVAILABLE},
+    )
     def get(self, request):
+        """Resolve coordinates to an address
+
+        Healthy AMap answers are cached for 7 days per coordinate. The `lat` and `lon` you sent
+        are echoed unchanged; the provider is asked in GCJ-02.
+        """
         query = MapReverseQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         lat, lon = query.validated_data['lat'], query.validated_data['lon']

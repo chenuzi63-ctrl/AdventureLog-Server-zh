@@ -424,6 +424,10 @@ RATE_LIMIT_RATES = {
     'external_recommendations': getenv('RATE_LIMIT_EXTERNAL_RECOMMENDATIONS', '30/minute'),
     'external_wikipedia': getenv('RATE_LIMIT_EXTERNAL_WIKIPEDIA', '60/minute'),
     'external_sunrise_sunset': getenv('RATE_LIMIT_EXTERNAL_SUNRISE_SUNSET', '30/minute'),
+    # China map/weather proxies: scoped per-user limits, applied only when enabled.
+    'china_map_search': getenv('RATE_LIMIT_CHINA_MAP_SEARCH', '60/minute'),
+    'china_map_reverse': getenv('RATE_LIMIT_CHINA_MAP_REVERSE', '120/minute'),
+    'china_weather': getenv('RATE_LIMIT_CHINA_WEATHER', '120/minute'),
     # Always applied on Endurain connect/MFA (see EndurainAuthThrottle).
     'endurain_auth': getenv('RATE_LIMIT_ENDURAIN_AUTH', '10/minute'),
     # Always applied on the mobile app's sign-in code exchange (see MobileAuthThrottle).
@@ -591,6 +595,9 @@ SPECTACULAR_SETTINGS = {
         'ImageContentTypeEnum': [
             'location', 'transportation', 'note', 'lodging', 'visit', 'collectionitineraryday', 'activity', 'trail',
         ],
+        # Two China fields are named `kind` with different choice sets; name each one.
+        'ChinaFootprintKindEnum': 'china_ext.footprints.models.FootprintCheckIn.Kind',
+        'ChinaTransportKindEnum': ['rail_line', 'national_road'],
     },
 }
 

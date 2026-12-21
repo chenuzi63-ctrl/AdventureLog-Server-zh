@@ -1,6 +1,9 @@
 """Place search and reverse geocoding with WGS-84 as the public contract."""
 
 import hashlib
+import json
+import time
+import uuid
 
 from django.core.cache import cache
 
@@ -13,8 +16,12 @@ OSM_SEARCH_URL = 'https://nominatim.openstreetmap.org/search'
 OSM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse'
 SEARCH_FALLBACK_MESSAGE = '高德搜索暂不可用，已自动切换至备用数据源'
 REVERSE_FALLBACK_MESSAGE = '高德逆地理暂不可用，已自动切换至备用数据源'
+SEARCH_CACHE_SECONDS = 10 * 60
 REVERSE_CACHE_SECONDS = 7 * 24 * 60 * 60
 REVERSE_CACHE_PRECISION = 4
+LOCK_TIMEOUT_SECONDS = 30
+LOCK_WAIT_SECONDS = 15
+LOCK_POLL_SECONDS = 0.05
 
 
 def _text(value):
@@ -158,9 +165,91 @@ def _osm_search(query, city, page, size):
     }
 
 
-def search_places(query, city=None, page=1, size=20):
+def _search_cache_key(query, city, page, size):
+    """Normalize the search tuple so equivalent requests share one cache entry.
+
+    Surrounding whitespace is dropped and the city is compared case-insensitively;
+    the upstream call still receives the caller's own spelling.
+    """
+    normalized = json.dumps(
+        [query.strip(), (city or '').strip().lower(), int(page), int(size)],
+        ensure_ascii=False,
+        separators=(',', ':'),
+    )
+    digest = hashlib.sha256(normalized.encode('utf-8')).hexdigest()
+    return f'china:map:search:{digest}'
+
+
+def _search_lock_key(query, city, page, size):
+    return f'{_search_cache_key(query, city, page, size)}:lock'
+
+
+def _coalesce(cache_key, lock_key, loader):
+    """Coalesce concurrent cache misses; cache only healthy results.
+
+    Returns ``(value, cacheable)``.  The loader may raise UpstreamError for a
+    failed provider; when this happens the caller decides whether an OSM
+    fallback is available and its result is never stored.
+    """
+    missing = object()
+    cached = cache.get(cache_key, missing)
+    if cached is not missing:
+        return cached, False
+
+    token = uuid.uuid4().hex
+    acquired = False
+    deadline = time.monotonic() + LOCK_WAIT_SECONDS
+    while True:
+        try:
+            acquired = bool(cache.add(lock_key, token, LOCK_TIMEOUT_SECONDS))
+        except Exception:
+            acquired = True
+        if acquired:
+            break
+        cached = cache.get(cache_key, missing)
+        if cached is not missing:
+            return cached, False
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(LOCK_POLL_SECONDS)
+
+    if not acquired:
+        return loader(), False
+
     try:
+        cached = cache.get(cache_key, missing)
+        if cached is not missing:
+            return cached, False
+        result = loader()
+        if result.get('degraded'):
+            return result, False
+        cache.set(cache_key, result, SEARCH_CACHE_SECONDS)
+        return result, True
+    finally:
+        try:
+            if cache.get(lock_key) == token:
+                cache.delete(lock_key)
+        except Exception:
+            pass
+
+
+def search_places(query, city=None, page=1, size=20):
+    """Search POIs with a 10-minute cache for healthy AMap answers.
+
+    The cache key is the normalized ``(q, city, page, size)`` tuple.  A result
+    from OSM fallback is returned for that request only and is never cached, so
+    the next request retries AMap first.  Concurrent misses for the same key
+    share one upstream request.
+    """
+    cache_key = _search_cache_key(query, city, page, size)
+    lock_key = _search_lock_key(query, city, page, size)
+
+    def load():
         return _amap_search(query, city, page, size)
+
+    try:
+        result, _ = _coalesce(cache_key, lock_key, load)
+        return result
     except UpstreamError:
         return _osm_search(query, city, page, size)
 
@@ -243,21 +332,66 @@ def reverse_geocode(lat, lon):
     """Resolve coordinates to an address, caching successful AMap answers for 7 days.
 
     Only healthy AMap results are cached; an OSM fallback result is returned as
-    usual but never pinned, so the next request retries AMap first.
+    usual but never pinned, so the next request retries AMap first.  Concurrent
+    misses for the same coordinate share one upstream call using the same
+    cache-lock single-flight pattern as weather.
     """
     key = _reverse_cache_key(lat, lon)
-    cached = cache.get(key)
-    if isinstance(cached, dict) and cached.get('provider') == 'amap':
-        result = dict(cached)
-        result['lat'] = lat
-        result['lon'] = lon
+    lock_key = f'{key}:lock'
+    missing = object()
+
+    def read_cache():
+        cached = cache.get(key, missing)
+        if isinstance(cached, dict) and cached.get('provider') == 'amap':
+            result = dict(cached)
+            result['lat'] = lat
+            result['lon'] = lon
+            return result
+        return missing
+
+    cached = read_cache()
+    if cached is not missing:
+        return cached
+
+    token = uuid.uuid4().hex
+    acquired = False
+    deadline = time.monotonic() + LOCK_WAIT_SECONDS
+    while True:
+        try:
+            acquired = bool(cache.add(lock_key, token, LOCK_TIMEOUT_SECONDS))
+        except Exception:
+            acquired = True
+        if acquired:
+            break
+        cached = read_cache()
+        if cached is not missing:
+            return cached
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(LOCK_POLL_SECONDS)
+
+    if not acquired:
+        try:
+            return _amap_reverse(lat, lon)
+        except UpstreamError:
+            return _osm_reverse(lat, lon)
+
+    try:
+        cached = read_cache()
+        if cached is not missing:
+            return cached
+        try:
+            result = _amap_reverse(lat, lon)
+        except UpstreamError:
+            return _osm_reverse(lat, lon)
+        try:
+            cache.set(key, result, REVERSE_CACHE_SECONDS)
+        except Exception:
+            pass
         return result
-    try:
-        result = _amap_reverse(lat, lon)
-    except UpstreamError:
-        return _osm_reverse(lat, lon)
-    try:
-        cache.set(key, result, REVERSE_CACHE_SECONDS)
-    except Exception:
-        pass
-    return result
+    finally:
+        try:
+            if cache.get(lock_key) == token:
+                cache.delete(lock_key)
+        except Exception:
+            pass

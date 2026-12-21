@@ -141,7 +141,7 @@ class TripExtensionApiTests(APITestCase):
                 self.assertEqual([row['id'] for row in payload['results']], [str(parent.id)])
 
         uninitialized = self.client.get(
-            f'/api/china/trip-ext/lodging/', {'trip_id': str(self.trip.id)}
+            '/api/china/trip-ext/lodging/', {'trip_id': str(self.trip.id)}
         )
         self.assertEqual(uninitialized.json()['results'][0]['china_ext']['room_type'], '大床房')
 

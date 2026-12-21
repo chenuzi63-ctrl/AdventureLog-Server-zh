@@ -74,6 +74,10 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         as regular signup, but only blocks NEW social signups.
         Existing users can still log in.
         """
+        # If registration is disabled, only existing users (and valid invites) are allowed.
+        if settings.DISABLE_REGISTRATION and not sociallogin.is_existing:
+            return _allow_invite_signup(request)
+
         # If social signup is disabled, only allow existing users
         if not settings.SOCIALACCOUNT_ALLOW_SIGNUP:
             return sociallogin.is_existing

@@ -27,6 +27,21 @@ def _social_providers():
     return providers
 
 
+def _registration_enabled():
+    """Public signup is open unless DISABLE_REGISTRATION is on.
+
+    Social providers never bypass the global switch: the public config reports
+    registration as closed whenever DISABLE_REGISTRATION is set.  Existing
+    accounts may still sign in with social providers.
+    """
+    return not settings.DISABLE_REGISTRATION
+
+
+def _social_registration_enabled():
+    """New social signups require both the global switch and social signup."""
+    return bool(not settings.DISABLE_REGISTRATION and settings.SOCIALACCOUNT_ALLOW_SIGNUP)
+
+
 class AuthConfigView(APIView):
     openapi_tags = ['Authentication']
     permission_classes = [AllowAny]
@@ -39,7 +54,9 @@ class AuthConfigView(APIView):
             OpenApiExample(
                 'Open registration with GitHub',
                 value={
-                    'registration': {'enabled': True, 'message': ''},
+                    'registration': {
+                        'enabled': True, 'social_enabled': True, 'message': '',
+                    },
                     'password_policy': {'min_length': 8, 'validators_enabled': True},
                     'legal_links': {'terms_of_service_url': None, 'privacy_policy_url': None},
                     'social_providers': [{
@@ -62,7 +79,8 @@ class AuthConfigView(APIView):
         """
         return Response({
             'registration': {
-                'enabled': not settings.DISABLE_REGISTRATION,
+                'enabled': _registration_enabled(),
+                'social_enabled': _social_registration_enabled(),
                 'message': settings.DISABLE_REGISTRATION_MESSAGE,
             },
             'password_policy': {

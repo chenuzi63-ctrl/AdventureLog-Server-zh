@@ -689,6 +689,361 @@ export interface paths {
         patch: operations["checklists_partial_update"];
         trace?: never;
     };
+    "/api/china/budgets/{trip_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a trip's budget
+         * @description Totals are computed from the expenses, never from a stored sum. Amounts are in CNY cents.
+         */
+        get: operations["china_budgets_retrieve"];
+        /**
+         * Replace a trip's budget
+         * @description Fields that are left out go back to their defaults. `201` when the budget is created.
+         */
+        put: operations["china_budgets_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update a trip's budget
+         * @description Only the fields you send change. `201` when the budget is created.
+         */
+        patch: operations["china_budgets_partial_update"];
+        trace?: never;
+    };
+    "/api/china/budgets/{trip_id}/expenses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a trip's expenses
+         * @description Newest first. `amount_cents` is an exact integer; no currency conversion is done.
+         */
+        get: operations["china_budgets_expenses_retrieve"];
+        put?: never;
+        /**
+         * Add an expense to a trip
+         * @description `location_id` is optional and must belong to the trip.
+         */
+        post: operations["china_budgets_expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/budgets/{trip_id}/expenses/{expense_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete an expense
+         * @description The trip budget totals are recomputed from the remaining expenses.
+         */
+        delete: operations["china_budgets_expenses_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update an expense
+         * @description Only the fields you send change.
+         */
+        patch: operations["china_budgets_expenses_partial_update"];
+        trace?: never;
+    };
+    "/api/china/footprints/annual-report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get your China travel report for a year
+         * @description Aggregates only: no coordinates, notes or addresses are returned.
+         */
+        get: operations["china_footprints_annual_report_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/footprints/check-in/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check in to a China footprint target
+         * @description Sending the same target, date and location again updates that row (`200`) instead of
+         *     creating a second one (`201`). `target_code` must exist in the China catalogue.
+         */
+        post: operations["china_footprints_check_in_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/footprints/check-in/{checkin_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete one of your check-ins
+         * @description Only your own check-ins can be deleted.
+         */
+        delete: operations["china_footprints_check_in_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/footprints/scenic/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List 5A and 4A scenic spots with your check-in status
+         * @description The whole catalogue is returned unless you filter it; coordinates are WGS-84.
+         */
+        get: operations["china_footprints_scenic_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/footprints/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get your China footprint summary
+         * @description Counts use distinct targets, so visiting the same place twice never lights it twice.
+         */
+        get: operations["china_footprints_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/footprints/transport/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List high-speed rail lines or national roads with your check-in status
+         * @description `kind` picks the catalogue: `rail_line` or `national_road`.
+         */
+        get: operations["china_footprints_transport_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/home-dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the China home dashboard
+         * @description Every module is built on its own: a failing one becomes `null` (or `[]` for the
+         *     schedule) instead of failing the whole screen.
+         */
+        get: operations["china_home_dashboard_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/map/reverse/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resolve coordinates to an address
+         * @description Healthy AMap answers are cached for 7 days per coordinate. The `lat` and `lon` you sent
+         *     are echoed unchanged; the provider is asked in GCJ-02.
+         */
+        get: operations["china_map_reverse_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/map/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search places in China
+         * @description Healthy AMap results are cached for 10 minutes per `(q, city, page, size)`. When AMap
+         *     fails the answer comes from OpenStreetMap with `degraded: true`, and that answer is not
+         *     cached. Coordinates are always WGS-84.
+         */
+        get: operations["china_map_search_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/packing-templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the bundled pre-trip packing templates
+         * @description The templates ship with the server, so this endpoint never calls an outside service.
+         */
+        get: operations["china_packing_templates_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/trip-ext/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the China extensions of one trip
+         * @description Records without an extension are listed too, with every field `null`.
+         */
+        get: operations["china_trip_ext_batch_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/china/trip-ext/{kind}/{object_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the China extension of one trip record
+         * @description Every field is `null` until the extension is written.
+         */
+        get: operations["china_trip_ext_detail_retrieve"];
+        /**
+         * Create or replace the China extension of a trip record
+         * @description Fields that are left out are cleared. `201` when the extension is created.
+         */
+        put: operations["china_trip_ext_detail_update"];
+        post?: never;
+        /**
+         * Remove the China extension of a trip record
+         * @description The trip record itself is not touched.
+         */
+        delete: operations["china_trip_ext_detail_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Create or update the China extension of a trip record
+         * @description Only the fields you send change. `201` when the extension is created.
+         */
+        patch: operations["china_trip_ext_detail_partial_update"];
+        trace?: never;
+    };
+    "/api/china/weather/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get live weather and a 7-day forecast for a Chinese city
+         * @description Send `adcode`, `city`, or both. A district without data falls back to its parent city
+         *     (`fallback_used: true`); when the provider fails, the last good answer is served with
+         *     `stale: true`.
+         */
+        get: operations["china_weather_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/collections/": {
         parameters: {
             query?: never;
@@ -4088,6 +4443,26 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        BudgetCategoryRow: {
+            /** @description One of the expense categories, e.g. `transport`. */
+            category: string;
+            /** @description Spent in this category, in CNY cents. */
+            total_spent_cents: number;
+            /** @description The limit set for this category, or `null` when there is none. */
+            limit_cents: number | null;
+            /** @description `limit_cents` minus `total_spent_cents`, or `null` without a limit. */
+            remaining_cents: number | null;
+            is_over_limit: boolean;
+        };
+        BudgetSummary: {
+            /** Format: uuid */
+            trip_id: string;
+            currency: string;
+            total_budget_cents: number;
+            total_spent_cents: number;
+            remaining_cents: number;
+            is_over_budget: boolean;
+        };
         CalendarEvent: {
             id: string;
             type: components["schemas"]["CalendarEventTypeEnum"];
@@ -4134,6 +4509,16 @@ export interface components {
             icon?: string;
             readonly num_locations: number;
         };
+        /**
+         * @description * `transport` - 交通
+         *     * `lodging` - 住宿
+         *     * `ticket` - 门票
+         *     * `food` - 餐饮
+         *     * `shopping` - 购物
+         *     * `other` - 其他
+         * @enum {string}
+         */
+        CategoryEnum: "transport" | "lodging" | "ticket" | "food" | "shopping" | "other";
         CategoryRequest: {
             name: string;
             display_name: string;
@@ -4202,6 +4587,29 @@ export interface components {
             /** Format: uuid */
             collection?: string | null;
             items: components["schemas"]["ChecklistItemRequest"][];
+        };
+        /** @description The body of the China endpoints that answer with a message only. */
+        ChinaDetailError: {
+            /** @description A message that can be shown to the user. */
+            detail: string;
+        };
+        /**
+         * @description * `region` - 行政区划
+         *     * `scenic` - 景区
+         *     * `rail_line` - 高铁线路
+         *     * `national_road` - 国道
+         * @enum {string}
+         */
+        ChinaFootprintKindEnum: "region" | "scenic" | "rail_line" | "national_road";
+        /**
+         * @description * `rail_line` - rail_line
+         *     * `national_road` - national_road
+         * @enum {string}
+         */
+        ChinaTransportKindEnum: "rail_line" | "national_road";
+        /** @description Either the extension fields themselves, or ``{"china_ext": {...}}``. */
+        ChinaTripExtensionWriteRequest: {
+            china_ext?: components["schemas"]["TripExtensionFieldsRequest"];
         };
         /** @description Expose a model `coordinates` PointField as read-only latitude/longitude. */
         City: {
@@ -5075,6 +5483,64 @@ export interface components {
          * @enum {string}
          */
         ExistingLocationsEnum: "link" | "create";
+        FootprintAnnualReport: {
+            year: number;
+            new_provinces_count: number;
+            new_cities_count: number;
+            new_districts_count: number;
+            new_scenic_count: number;
+            new_scenic_5a_count: number;
+            new_scenic_4a_count: number;
+            new_rail_lines_count: number;
+            new_national_roads_count: number;
+            new_provinces: components["schemas"]["RegionRef"][];
+            new_cities: components["schemas"]["RegionRef"][];
+            new_districts: components["schemas"]["RegionRef"][];
+            top_provinces: components["schemas"]["TopProvince"][];
+            travel_days: number;
+        };
+        FootprintCheckIn: {
+            readonly id: number;
+            kind: components["schemas"]["ChinaFootprintKindEnum"];
+            target_code: string;
+            readonly source: components["schemas"]["FootprintCheckInSourceEnum"];
+            /** Format: date */
+            visited_date?: string;
+            /** Format: uuid */
+            location_id?: string | null;
+            note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        FootprintCheckInRequest: {
+            kind: components["schemas"]["ChinaFootprintKindEnum"];
+            target_code: string;
+            /** Format: date */
+            visited_date?: string;
+            /** Format: uuid */
+            location_id?: string | null;
+            note?: string;
+        };
+        /**
+         * @description * `auto` - 自动匹配
+         *     * `manual` - 手动打卡
+         * @enum {string}
+         */
+        FootprintCheckInSourceEnum: "auto" | "manual";
+        FootprintSummary: {
+            provinces_count: number;
+            /** @description Always `34`. */
+            provinces_total: number;
+            cities_count: number;
+            districts_count: number;
+            scenic_5a_count: number;
+            scenic_4a_count: number;
+            rail_lines_count: number;
+            national_roads_count: number;
+            province_adcodes: string[];
+        };
         /**
          * @description * `gpx` - gpx
          *     * `fit` - fit
@@ -5115,6 +5581,14 @@ export interface components {
              * @description When the link stops working. Must be in the future.
              */
             expires_at?: string | null;
+        };
+        HomeDashboard: {
+            next_trip: components["schemas"]["NextTrip"] | null;
+            upcoming_schedule: components["schemas"]["ScheduleItem"][];
+            budget_summary: components["schemas"]["BudgetSummary"] | null;
+            footprint_summary: components["schemas"]["FootprintSummary"] | null;
+            /** Format: date-time */
+            generated_at: string;
         };
         HostedAccount: {
             user: components["schemas"]["CustomUserDetails"];
@@ -5421,6 +5895,12 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * @description * `5A` - 5A
+         *     * `4A` - 4A
+         * @enum {string}
+         */
+        LevelEnum: "5A" | "4A";
         /** @description The ``images`` and ``attachments`` fields of records that carry photos and files. */
         Location: {
             /** Format: uuid */
@@ -5789,6 +6269,63 @@ export interface components {
             readonly is_visited: boolean;
             readonly category: components["schemas"]["Category"];
         };
+        MapPlace: {
+            id: string;
+            name: string;
+            display_name: string | null;
+            /**
+             * Format: double
+             * @description WGS-84 latitude.
+             */
+            lat: number;
+            /**
+             * Format: double
+             * @description WGS-84 longitude.
+             */
+            lon: number;
+            adcode: string | null;
+            province: string | null;
+            city: string | null;
+            district: string | null;
+            /** @description One of `scenic`, `food`, `lodging`, `station`, … or `other`. */
+            category: string;
+            types: string;
+            provider: components["schemas"]["ProviderEnum"];
+        };
+        MapReverseResponse: {
+            provider: components["schemas"]["ProviderEnum"];
+            degraded: boolean;
+            message: string | null;
+            display_name: string | null;
+            province: string | null;
+            city: string | null;
+            district: string | null;
+            street: string | null;
+            adcode: string | null;
+            /**
+             * Format: double
+             * @description The latitude that was sent, unchanged.
+             */
+            lat: number;
+            /**
+             * Format: double
+             * @description The longitude that was sent, unchanged.
+             */
+            lon: number;
+        };
+        MapSearchResponse: {
+            provider: components["schemas"]["ProviderEnum"];
+            /** @description `true` when AMap failed and OpenStreetMap answered instead. */
+            degraded: boolean;
+            message: string | null;
+            results: components["schemas"]["MapPlace"][];
+        };
+        MapSearchUnavailable: {
+            provider: string;
+            degraded: boolean;
+            message: string;
+            results: string[];
+        };
         /**
          * @description * `default` - Default
          *     * `terrain-3d` - 3D Terrain
@@ -5847,6 +6384,27 @@ export interface components {
             status: number;
             meta: components["schemas"]["_MobileTokenMeta"];
         };
+        NextTrip: {
+            /** Format: uuid */
+            trip_id: string;
+            title: string;
+            destination: string | null;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            status: components["schemas"]["NextTripStatusEnum"];
+            /** @description Days until the trip starts; `0` while it is active. */
+            days_offset: number;
+            checklist_done: number;
+            checklist_total: number;
+        };
+        /**
+         * @description * `active` - active
+         *     * `upcoming` - upcoming
+         * @enum {string}
+         */
+        NextTripStatusEnum: "active" | "upcoming";
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         Note: {
             /** Format: uuid */
@@ -5884,6 +6442,15 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        PackingTemplate: {
+            id: string;
+            name: string;
+            category: string;
+            items: string[];
+        };
+        PackingTemplateList: {
+            templates: components["schemas"]["PackingTemplate"][];
+        };
         PaginatedImmichAssetList: {
             count: number;
             /** Format: uri */
@@ -6022,6 +6589,10 @@ export interface components {
             /** Format: uuid */
             collection?: string | null;
             items?: components["schemas"]["ChecklistItemRequest"][];
+        };
+        /** @description Either the extension fields themselves, or ``{"china_ext": {...}}``. */
+        PatchedChinaTripExtensionWriteRequest: {
+            china_ext?: components["schemas"]["TripExtensionFieldsRequest"];
         };
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         PatchedCollectionItineraryDayRequest: {
@@ -6223,6 +6794,21 @@ export interface components {
             end_timezone?: (components["schemas"]["TimezoneEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             start_code?: string | null;
             end_code?: string | null;
+        };
+        PatchedTripBudgetRequest: {
+            total_budget_cents?: number;
+            category_limits_json?: unknown;
+            note?: string;
+        };
+        PatchedTripExpenseRequest: {
+            title?: string;
+            amount_cents?: number;
+            category?: components["schemas"]["CategoryEnum"];
+            /** Format: date */
+            spent_date?: string;
+            note?: string;
+            /** Format: uuid */
+            location_id?: string | null;
         };
         PatchedVisitRequest: {
             /** Format: date-time */
@@ -6662,6 +7248,12 @@ export interface components {
          * @enum {string}
          */
         ProfileVisibilityEnum: "private" | "signed_in" | "public";
+        /**
+         * @description * `amap` - amap
+         *     * `osm` - osm
+         * @enum {string}
+         */
+        ProviderEnum: "amap" | "osm";
         /** @description A user as anyone else sees them: the account-only fields are left out. */
         PublicProfile: {
             /** Format: uri */
@@ -6834,6 +7426,10 @@ export interface components {
             readonly native_name: string | null;
             readonly country: number;
         };
+        RegionRef: {
+            adcode: string;
+            name: string;
+        };
         ReorderEntryRequest: {
             /** Format: uuid */
             id: string;
@@ -6894,6 +7490,54 @@ export interface components {
             city_visited: boolean;
             provider?: string;
         };
+        ScenicFootprint: {
+            code: string;
+            name: string;
+            level: components["schemas"]["LevelEnum"];
+            province_adcode: string;
+            city_adcode: string;
+            region_text: string;
+            /**
+             * Format: double
+             * @description WGS-84 longitude.
+             */
+            longitude: number;
+            /**
+             * Format: double
+             * @description WGS-84 latitude.
+             */
+            latitude: number;
+            checked_in: boolean;
+            visit_count: number;
+            /** Format: date */
+            last_visited_date: string | null;
+        };
+        ScenicFootprintList: {
+            count: number;
+            results: components["schemas"]["ScenicFootprint"][];
+        };
+        ScheduleItem: {
+            type: components["schemas"]["ScheduleItemTypeEnum"];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            trip_id: string;
+            title: string;
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            start_at: string | null;
+            /** Format: date-time */
+            end_at: string | null;
+            location: string | null;
+        };
+        /**
+         * @description * `transport` - transport
+         *     * `lodging` - lodging
+         *     * `attraction` - attraction
+         * @enum {string}
+         */
+        ScheduleItemTypeEnum: "transport" | "lodging" | "attraction";
         SearchHit: {
             type: string;
             id: string;
@@ -7556,6 +8200,12 @@ export interface components {
          * @enum {string}
          */
         TimezoneEnum: "UTC" | "Africa/Abidjan" | "Africa/Accra" | "Africa/Addis_Ababa" | "Africa/Algiers" | "Africa/Asmara" | "Africa/Asmera" | "Africa/Bamako" | "Africa/Bangui" | "Africa/Banjul" | "Africa/Bissau" | "Africa/Blantyre" | "Africa/Brazzaville" | "Africa/Bujumbura" | "Africa/Cairo" | "Africa/Casablanca" | "Africa/Ceuta" | "Africa/Conakry" | "Africa/Dakar" | "Africa/Dar_es_Salaam" | "Africa/Djibouti" | "Africa/Douala" | "Africa/El_Aaiun" | "Africa/Freetown" | "Africa/Gaborone" | "Africa/Harare" | "Africa/Johannesburg" | "Africa/Juba" | "Africa/Kampala" | "Africa/Khartoum" | "Africa/Kigali" | "Africa/Kinshasa" | "Africa/Lagos" | "Africa/Libreville" | "Africa/Lome" | "Africa/Luanda" | "Africa/Lubumbashi" | "Africa/Lusaka" | "Africa/Malabo" | "Africa/Maputo" | "Africa/Maseru" | "Africa/Mbabane" | "Africa/Mogadishu" | "Africa/Monrovia" | "Africa/Nairobi" | "Africa/Ndjamena" | "Africa/Niamey" | "Africa/Nouakchott" | "Africa/Ouagadougou" | "Africa/Porto-Novo" | "Africa/Sao_Tome" | "Africa/Tripoli" | "Africa/Tunis" | "Africa/Windhoek" | "America/Adak" | "America/Anchorage" | "America/Anguilla" | "America/Antigua" | "America/Araguaina" | "America/Argentina/Buenos_Aires" | "America/Argentina/Catamarca" | "America/Argentina/Cordoba" | "America/Argentina/Jujuy" | "America/Argentina/La_Rioja" | "America/Argentina/Mendoza" | "America/Argentina/Rio_Gallegos" | "America/Argentina/Salta" | "America/Argentina/San_Juan" | "America/Argentina/San_Luis" | "America/Argentina/Tucuman" | "America/Argentina/Ushuaia" | "America/Aruba" | "America/Asuncion" | "America/Atikokan" | "America/Bahia" | "America/Bahia_Banderas" | "America/Barbados" | "America/Belem" | "America/Belize" | "America/Blanc-Sablon" | "America/Boa_Vista" | "America/Bogota" | "America/Boise" | "America/Buenos_Aires" | "America/Cambridge_Bay" | "America/Campo_Grande" | "America/Cancun" | "America/Caracas" | "America/Catamarca" | "America/Cayenne" | "America/Cayman" | "America/Chicago" | "America/Chihuahua" | "America/Ciudad_Juarez" | "America/Coral_Harbour" | "America/Cordoba" | "America/Costa_Rica" | "America/Coyhaique" | "America/Creston" | "America/Cuiaba" | "America/Curacao" | "America/Danmarkshavn" | "America/Dawson" | "America/Dawson_Creek" | "America/Denver" | "America/Detroit" | "America/Dominica" | "America/Edmonton" | "America/Eirunepe" | "America/El_Salvador" | "America/Fort_Nelson" | "America/Fortaleza" | "America/Glace_Bay" | "America/Godthab" | "America/Goose_Bay" | "America/Grand_Turk" | "America/Grenada" | "America/Guadeloupe" | "America/Guatemala" | "America/Guayaquil" | "America/Guyana" | "America/Halifax" | "America/Havana" | "America/Hermosillo" | "America/Indiana/Indianapolis" | "America/Indiana/Knox" | "America/Indiana/Marengo" | "America/Indiana/Petersburg" | "America/Indiana/Tell_City" | "America/Indiana/Vevay" | "America/Indiana/Vincennes" | "America/Indiana/Winamac" | "America/Indianapolis" | "America/Inuvik" | "America/Iqaluit" | "America/Jamaica" | "America/Jujuy" | "America/Juneau" | "America/Kentucky/Louisville" | "America/Kentucky/Monticello" | "America/Kralendijk" | "America/La_Paz" | "America/Lima" | "America/Los_Angeles" | "America/Louisville" | "America/Lower_Princes" | "America/Maceio" | "America/Managua" | "America/Manaus" | "America/Marigot" | "America/Martinique" | "America/Matamoros" | "America/Mazatlan" | "America/Mendoza" | "America/Menominee" | "America/Merida" | "America/Metlakatla" | "America/Mexico_City" | "America/Miquelon" | "America/Moncton" | "America/Monterrey" | "America/Montevideo" | "America/Montserrat" | "America/Nassau" | "America/New_York" | "America/Nome" | "America/Noronha" | "America/North_Dakota/Beulah" | "America/North_Dakota/Center" | "America/North_Dakota/New_Salem" | "America/Nuuk" | "America/Ojinaga" | "America/Panama" | "America/Paramaribo" | "America/Phoenix" | "America/Port-au-Prince" | "America/Port_of_Spain" | "America/Porto_Velho" | "America/Puerto_Rico" | "America/Punta_Arenas" | "America/Rankin_Inlet" | "America/Recife" | "America/Regina" | "America/Resolute" | "America/Rio_Branco" | "America/Santarem" | "America/Santiago" | "America/Santo_Domingo" | "America/Sao_Paulo" | "America/Scoresbysund" | "America/Sitka" | "America/St_Barthelemy" | "America/St_Johns" | "America/St_Kitts" | "America/St_Lucia" | "America/St_Thomas" | "America/St_Vincent" | "America/Swift_Current" | "America/Tegucigalpa" | "America/Thule" | "America/Tijuana" | "America/Toronto" | "America/Tortola" | "America/Vancouver" | "America/Whitehorse" | "America/Winnipeg" | "America/Yakutat" | "Antarctica/Casey" | "Antarctica/Davis" | "Antarctica/DumontDUrville" | "Antarctica/Macquarie" | "Antarctica/Mawson" | "Antarctica/McMurdo" | "Antarctica/Palmer" | "Antarctica/Rothera" | "Antarctica/Syowa" | "Antarctica/Troll" | "Antarctica/Vostok" | "Arctic/Longyearbyen" | "Asia/Aden" | "Asia/Almaty" | "Asia/Amman" | "Asia/Anadyr" | "Asia/Aqtau" | "Asia/Aqtobe" | "Asia/Ashgabat" | "Asia/Atyrau" | "Asia/Baghdad" | "Asia/Bahrain" | "Asia/Baku" | "Asia/Bangkok" | "Asia/Barnaul" | "Asia/Beirut" | "Asia/Bishkek" | "Asia/Brunei" | "Asia/Calcutta" | "Asia/Chita" | "Asia/Colombo" | "Asia/Damascus" | "Asia/Dhaka" | "Asia/Dili" | "Asia/Dubai" | "Asia/Dushanbe" | "Asia/Famagusta" | "Asia/Gaza" | "Asia/Hebron" | "Asia/Ho_Chi_Minh" | "Asia/Hong_Kong" | "Asia/Hovd" | "Asia/Irkutsk" | "Asia/Jakarta" | "Asia/Jayapura" | "Asia/Jerusalem" | "Asia/Kabul" | "Asia/Kamchatka" | "Asia/Karachi" | "Asia/Katmandu" | "Asia/Kathmandu" | "Asia/Khandyga" | "Asia/Kolkata" | "Asia/Krasnoyarsk" | "Asia/Kuala_Lumpur" | "Asia/Kuching" | "Asia/Kuwait" | "Asia/Macau" | "Asia/Magadan" | "Asia/Makassar" | "Asia/Manila" | "Asia/Muscat" | "Asia/Nicosia" | "Asia/Novokuznetsk" | "Asia/Novosibirsk" | "Asia/Omsk" | "Asia/Oral" | "Asia/Phnom_Penh" | "Asia/Pontianak" | "Asia/Pyongyang" | "Asia/Qatar" | "Asia/Qostanay" | "Asia/Qyzylorda" | "Asia/Rangoon" | "Asia/Riyadh" | "Asia/Saigon" | "Asia/Sakhalin" | "Asia/Samarkand" | "Asia/Seoul" | "Asia/Shanghai" | "Asia/Singapore" | "Asia/Srednekolymsk" | "Asia/Taipei" | "Asia/Tashkent" | "Asia/Tbilisi" | "Asia/Tehran" | "Asia/Thimphu" | "Asia/Tokyo" | "Asia/Tomsk" | "Asia/Ulaanbaatar" | "Asia/Urumqi" | "Asia/Ust-Nera" | "Asia/Vientiane" | "Asia/Vladivostok" | "Asia/Yakutsk" | "Asia/Yangon" | "Asia/Yekaterinburg" | "Asia/Yerevan" | "Atlantic/Azores" | "Atlantic/Bermuda" | "Atlantic/Canary" | "Atlantic/Cape_Verde" | "Atlantic/Faeroe" | "Atlantic/Madeira" | "Atlantic/Reykjavik" | "Atlantic/South_Georgia" | "Atlantic/St_Helena" | "Atlantic/Stanley" | "Australia/Adelaide" | "Australia/Brisbane" | "Australia/Broken_Hill" | "Australia/Darwin" | "Australia/Eucla" | "Australia/Hobart" | "Australia/Lindeman" | "Australia/Lord_Howe" | "Australia/Melbourne" | "Australia/Perth" | "Australia/Sydney" | "Etc/GMT+1" | "Etc/GMT+10" | "Etc/GMT+11" | "Etc/GMT+12" | "Etc/GMT+2" | "Etc/GMT+3" | "Etc/GMT+4" | "Etc/GMT+5" | "Etc/GMT+6" | "Etc/GMT+7" | "Etc/GMT+8" | "Etc/GMT+9" | "Etc/GMT-1" | "Etc/GMT-10" | "Etc/GMT-11" | "Etc/GMT-12" | "Etc/GMT-13" | "Etc/GMT-14" | "Etc/GMT-2" | "Etc/GMT-3" | "Etc/GMT-4" | "Etc/GMT-5" | "Etc/GMT-6" | "Etc/GMT-7" | "Etc/GMT-8" | "Etc/GMT-9" | "Europe/Amsterdam" | "Europe/Andorra" | "Europe/Astrakhan" | "Europe/Athens" | "Europe/Belgrade" | "Europe/Berlin" | "Europe/Bratislava" | "Europe/Brussels" | "Europe/Bucharest" | "Europe/Budapest" | "Europe/Busingen" | "Europe/Chisinau" | "Europe/Copenhagen" | "Europe/Dublin" | "Europe/Gibraltar" | "Europe/Guernsey" | "Europe/Helsinki" | "Europe/Isle_of_Man" | "Europe/Istanbul" | "Europe/Jersey" | "Europe/Kaliningrad" | "Europe/Kiev" | "Europe/Kirov" | "Europe/Kyiv" | "Europe/Lisbon" | "Europe/Ljubljana" | "Europe/London" | "Europe/Luxembourg" | "Europe/Madrid" | "Europe/Malta" | "Europe/Mariehamn" | "Europe/Minsk" | "Europe/Monaco" | "Europe/Moscow" | "Europe/Oslo" | "Europe/Paris" | "Europe/Podgorica" | "Europe/Prague" | "Europe/Riga" | "Europe/Rome" | "Europe/Samara" | "Europe/San_Marino" | "Europe/Sarajevo" | "Europe/Saratov" | "Europe/Simferopol" | "Europe/Skopje" | "Europe/Sofia" | "Europe/Stockholm" | "Europe/Tallinn" | "Europe/Tirane" | "Europe/Ulyanovsk" | "Europe/Vaduz" | "Europe/Vatican" | "Europe/Vienna" | "Europe/Vilnius" | "Europe/Volgograd" | "Europe/Warsaw" | "Europe/Zagreb" | "Europe/Zurich" | "Indian/Antananarivo" | "Indian/Chagos" | "Indian/Christmas" | "Indian/Cocos" | "Indian/Comoro" | "Indian/Kerguelen" | "Indian/Mahe" | "Indian/Maldives" | "Indian/Mauritius" | "Indian/Mayotte" | "Indian/Reunion" | "Pacific/Apia" | "Pacific/Auckland" | "Pacific/Bougainville" | "Pacific/Chatham" | "Pacific/Chuuk" | "Pacific/Easter" | "Pacific/Efate" | "Pacific/Enderbury" | "Pacific/Fakaofo" | "Pacific/Fiji" | "Pacific/Funafuti" | "Pacific/Galapagos" | "Pacific/Gambier" | "Pacific/Guadalcanal" | "Pacific/Guam" | "Pacific/Honolulu" | "Pacific/Kanton" | "Pacific/Kiritimati" | "Pacific/Kosrae" | "Pacific/Kwajalein" | "Pacific/Majuro" | "Pacific/Marquesas" | "Pacific/Midway" | "Pacific/Nauru" | "Pacific/Niue" | "Pacific/Norfolk" | "Pacific/Noumea" | "Pacific/Pago_Pago" | "Pacific/Palau" | "Pacific/Pitcairn" | "Pacific/Ponape" | "Pacific/Pohnpei" | "Pacific/Port_Moresby" | "Pacific/Rarotonga" | "Pacific/Saipan" | "Pacific/Tahiti" | "Pacific/Tarawa" | "Pacific/Tongatapu" | "Pacific/Truk" | "Pacific/Wake" | "Pacific/Wallis";
+        TopProvince: {
+            adcode: string;
+            name: string;
+            visit_days: number;
+            visit_count: number;
+        };
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         Trail: {
             /** Format: uuid */
@@ -7606,6 +8256,23 @@ export interface components {
             wanderer_author_username?: string | null;
             /** @description Author's Wanderer instance domain for /trail/view/@user@domain/id links. */
             wanderer_author_domain?: string | null;
+        };
+        TransportFootprint: {
+            code: string;
+            name: string;
+            start_city?: string | null;
+            end_city?: string | null;
+            region_hint?: string | null;
+            kind: components["schemas"]["ChinaTransportKindEnum"];
+            checked_in: boolean;
+            visit_count: number;
+            /** Format: date */
+            last_visited_date: string | null;
+        };
+        TransportFootprintList: {
+            kind: components["schemas"]["ChinaTransportKindEnum"];
+            count: number;
+            results: components["schemas"]["TransportFootprint"][];
         };
         /** @description The ``images`` and ``attachments`` fields of records that carry photos and files. */
         Transportation: {
@@ -7706,6 +8373,127 @@ export interface components {
          * @enum {string}
          */
         TransportationTypeEnum: "car" | "motorcycle" | "plane" | "train" | "bus" | "boat" | "bike" | "walking" | "other";
+        TripBudgetPayload: {
+            /** Format: uuid */
+            trip_id: string;
+            /** @description Always `CNY`; every amount is in cents. */
+            currency: string;
+            total_budget_cents: number;
+            total_spent_cents: number;
+            /** @description Negative when the trip is over budget. */
+            remaining_cents: number;
+            is_over_budget: boolean;
+            by_category: components["schemas"]["BudgetCategoryRow"][];
+            /** @description Limits per category, in CNY cents. */
+            category_limits_json: {
+                [key: string]: number;
+            };
+            note: string;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        TripBudgetRequest: {
+            total_budget_cents?: number;
+            category_limits_json?: unknown;
+            note?: string;
+        };
+        TripExpense: {
+            readonly id: number;
+            /** Format: uuid */
+            readonly trip_id: string;
+            title: string;
+            amount_cents: number;
+            category: components["schemas"]["CategoryEnum"];
+            /** Format: date */
+            spent_date: string;
+            note?: string;
+            /** Format: uuid */
+            location_id?: string | null;
+        };
+        TripExpenseList: {
+            /** Format: uuid */
+            trip_id: string;
+            count: number;
+            results: components["schemas"]["TripExpense"][];
+        };
+        TripExpenseRequest: {
+            title: string;
+            amount_cents: number;
+            category: components["schemas"]["CategoryEnum"];
+            /** Format: date */
+            spent_date: string;
+            note?: string;
+            /** Format: uuid */
+            location_id?: string | null;
+        };
+        TripExtensionBatch: {
+            /** Format: uuid */
+            trip_id: string;
+            results: components["schemas"]["TripExtensionBatchRow"][];
+        };
+        TripExtensionBatchRow: {
+            /** Format: uuid */
+            id: string;
+            china_ext: components["schemas"]["TripExtensionFields"];
+        };
+        TripExtensionDetail: {
+            /**
+             * Format: uuid
+             * @description The id of the trip record this extension belongs to.
+             */
+            id: string;
+            china_ext: components["schemas"]["TripExtensionFields"];
+        };
+        /**
+         * @description Every field the three extension kinds can carry.
+         *
+         *     A response holds only the fields of the ``kind`` in the path; the rest are absent.
+         */
+        TripExtensionFields: {
+            transport_mode?: string | null;
+            terminal_or_waiting_area?: string | null;
+            gate?: string | null;
+            seat?: string | null;
+            /** Format: date-time */
+            boarding_time?: string | null;
+            highway_or_distance_note?: string | null;
+            booking_note?: string | null;
+            room_type?: string | null;
+            phone?: string | null;
+            nearby_transit?: string | null;
+            booking_channel_note?: string | null;
+            reservation_required?: boolean | null;
+            reservation_platform?: string | null;
+            /** Format: date-time */
+            reservation_time?: string | null;
+            opening_hours?: string | null;
+            ticket_price_note?: string | null;
+        };
+        /**
+         * @description Every field the three extension kinds can carry.
+         *
+         *     A response holds only the fields of the ``kind`` in the path; the rest are absent.
+         */
+        TripExtensionFieldsRequest: {
+            transport_mode?: string | null;
+            terminal_or_waiting_area?: string | null;
+            gate?: string | null;
+            seat?: string | null;
+            /** Format: date-time */
+            boarding_time?: string | null;
+            highway_or_distance_note?: string | null;
+            booking_note?: string | null;
+            room_type?: string | null;
+            phone?: string | null;
+            nearby_transit?: string | null;
+            booking_channel_note?: string | null;
+            reservation_required?: boolean | null;
+            reservation_platform?: string | null;
+            /** Format: date-time */
+            reservation_time?: string | null;
+            opening_hours?: string | null;
+            ticket_price_note?: string | null;
+        };
         /**
          * @description * `upcoming` - upcoming
          *     * `in_progress` - in_progress
@@ -7890,6 +8678,35 @@ export interface components {
          * @enum {string}
          */
         WarningsEnum: "no_timestamps" | "no_elevation";
+        WeatherForecast: {
+            date: string | null;
+            week: string | null;
+            day_weather: string | null;
+            night_weather: string | null;
+            high_c: number | null;
+            low_c: number | null;
+            day_wind: string | null;
+        };
+        WeatherLive: {
+            weather: string | null;
+            temperature_c: number | null;
+            wind_direction: string | null;
+            wind_power: string | null;
+            humidity_pct: number | null;
+        };
+        WeatherResponse: {
+            provider: string;
+            resolved_adcode: string | null;
+            city: string | null;
+            /** @description `true` when the requested district had no data and a parent city answered. */
+            fallback_used: boolean;
+            /** @description `true` when the upstream failed and cached data was served. */
+            stale: boolean;
+            /** Format: date-time */
+            updated_at: string;
+            live: components["schemas"]["WeatherLive"] | null;
+            forecasts: components["schemas"]["WeatherForecast"][];
+        };
         WikipediaImage: {
             /** Format: uri */
             source: string;
@@ -7948,6 +8765,8 @@ export interface components {
         };
         _Registration: {
             enabled: boolean;
+            /** @description True when new accounts may register through a social provider without an invitation. */
+            social_enabled: boolean;
             /** @description Shown when sign-up is closed. */
             message: string | null;
         };
@@ -10364,6 +11183,1234 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreconditionFailed"];
+                };
+            };
+        };
+    };
+    china_budgets_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripBudgetPayload"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_budgets_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TripBudgetRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TripBudgetRequest"];
+                "multipart/form-data": components["schemas"]["TripBudgetRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripBudgetPayload"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripBudgetPayload"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_budgets_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTripBudgetRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTripBudgetRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTripBudgetRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripBudgetPayload"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripBudgetPayload"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_budgets_expenses_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExpenseList"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_budgets_expenses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripExpenseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TripExpenseRequest"];
+                "multipart/form-data": components["schemas"]["TripExpenseRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExpense"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_budgets_expenses_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: number;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The expense was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_budgets_expenses_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: number;
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTripExpenseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTripExpenseRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTripExpenseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExpense"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_footprints_annual_report_retrieve: {
+        parameters: {
+            query?: {
+                /** @description The year as `YYYY`. Defaults to the current year in Asia/Shanghai. */
+                year?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootprintAnnualReport"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_footprints_check_in_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FootprintCheckInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FootprintCheckInRequest"];
+                "multipart/form-data": components["schemas"]["FootprintCheckInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootprintCheckIn"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootprintCheckIn"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_footprints_check_in_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkin_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The check-in was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_footprints_scenic_retrieve: {
+        parameters: {
+            query?: {
+                /** @description `true` for spots you have visited, `false` for the rest. Omit for all. */
+                checked_in?: boolean;
+                /** @description Only `5A` or `4A` spots. */
+                level?: string;
+                /** @description A 6-digit province adcode, e.g. `510000`. */
+                province?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenicFootprintList"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_footprints_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootprintSummary"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_footprints_transport_retrieve: {
+        parameters: {
+            query: {
+                /** @description `rail_line` for high-speed rail lines, `national_road` for national roads. */
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportFootprintList"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_home_dashboard_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeDashboard"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_map_reverse_retrieve: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapReverseResponse"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests (`throttled`). Wait and retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Both map providers failed. No provider detail or key is returned. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapReverseResponse"];
+                };
+            };
+        };
+    };
+    china_map_search_retrieve: {
+        parameters: {
+            query: {
+                city?: string;
+                page?: number;
+                q: string;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapSearchResponse"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests (`throttled`). Wait and retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Both map providers failed. No provider detail or key is returned. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapSearchUnavailable"];
+                };
+            };
+        };
+    };
+    china_packing_templates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackingTemplateList"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The bundled packing templates could not be read. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChinaDetailError"];
+                };
+            };
+        };
+    };
+    china_trip_ext_batch_retrieve: {
+        parameters: {
+            query: {
+                /** @description The trip (collection) whose records are listed. */
+                trip_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description `transportation`, `lodging` or `location`. */
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExtensionBatch"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_trip_ext_detail_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `transportation`, `lodging` or `location`. */
+                kind: string;
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExtensionDetail"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_trip_ext_detail_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `transportation`, `lodging` or `location`. */
+                kind: string;
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChinaTripExtensionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChinaTripExtensionWriteRequest"];
+                "multipart/form-data": components["schemas"]["ChinaTripExtensionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExtensionDetail"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExtensionDetail"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_trip_ext_detail_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `transportation`, `lodging` or `location`. */
+                kind: string;
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The extension was removed; the trip record itself stays. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_trip_ext_detail_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `transportation`, `lodging` or `location`. */
+                kind: string;
+                object_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedChinaTripExtensionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedChinaTripExtensionWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedChinaTripExtensionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExtensionDetail"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripExtensionDetail"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    china_weather_retrieve: {
+        parameters: {
+            query?: {
+                adcode?: string;
+                city?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherResponse"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No city or district has weather data. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChinaDetailError"];
+                };
+            };
+            /** @description Too many requests (`throttled`). Wait and retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The weather provider failed and no cached data is available. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChinaDetailError"];
                 };
             };
         };

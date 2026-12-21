@@ -1185,6 +1185,7 @@ paths:
                   value:
                     registration:
                       enabled: true
+                      social_enabled: true
                       message: ''
                     password_policy:
                       min_length: 8
@@ -2338,6 +2339,1236 @@ paths:
                 $ref: '#/components/schemas/PreconditionFailed'
           description: The record changed since the `If-Match` version (`precondition_failed`).
             `current` is the record now.
+  /api/china/budgets/{trip_id}/:
+    get:
+      operationId: china_budgets_retrieve
+      description: Totals are computed from the expenses, never from a stored sum.
+        Amounts are in CNY cents.
+      summary: Get a trip's budget
+      parameters:
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripBudgetPayload'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: china_budgets_update
+      description: Fields that are left out go back to their defaults. `201` when
+        the budget is created.
+      summary: Replace a trip's budget
+      parameters:
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripBudgetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TripBudgetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TripBudgetRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripBudgetPayload'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripBudgetPayload'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: china_budgets_partial_update
+      description: Only the fields you send change. `201` when the budget is created.
+      summary: Update a trip's budget
+      parameters:
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTripBudgetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTripBudgetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTripBudgetRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripBudgetPayload'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripBudgetPayload'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/budgets/{trip_id}/expenses/:
+    get:
+      operationId: china_budgets_expenses_retrieve
+      description: Newest first. `amount_cents` is an exact integer; no currency conversion
+        is done.
+      summary: List a trip's expenses
+      parameters:
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExpenseList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    post:
+      operationId: china_budgets_expenses_create
+      description: '`location_id` is optional and must belong to the trip.'
+      summary: Add an expense to a trip
+      parameters:
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TripExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TripExpenseRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExpense'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/budgets/{trip_id}/expenses/{expense_id}/:
+    patch:
+      operationId: china_budgets_expenses_partial_update
+      description: Only the fields you send change.
+      summary: Update an expense
+      parameters:
+      - in: path
+        name: expense_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTripExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTripExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTripExpenseRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExpense'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: china_budgets_expenses_destroy
+      description: The trip budget totals are recomputed from the remaining expenses.
+      summary: Delete an expense
+      parameters:
+      - in: path
+        name: expense_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: trip_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: The expense was deleted.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/footprints/annual-report/:
+    get:
+      operationId: china_footprints_annual_report_retrieve
+      description: 'Aggregates only: no coordinates, notes or addresses are returned.'
+      summary: Get your China travel report for a year
+      parameters:
+      - in: query
+        name: year
+        schema:
+          type: string
+        description: The year as `YYYY`. Defaults to the current year in Asia/Shanghai.
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootprintAnnualReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+  /api/china/footprints/check-in/:
+    post:
+      operationId: china_footprints_check_in_create
+      description: |-
+        Sending the same target, date and location again updates that row (`200`) instead of
+        creating a second one (`201`). `target_code` must exist in the China catalogue.
+      summary: Check in to a China footprint target
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FootprintCheckInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FootprintCheckInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FootprintCheckInRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootprintCheckIn'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootprintCheckIn'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/china/footprints/check-in/{checkin_id}/:
+    delete:
+      operationId: china_footprints_check_in_destroy
+      description: Only your own check-ins can be deleted.
+      summary: Delete one of your check-ins
+      parameters:
+      - in: path
+        name: checkin_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: The check-in was deleted.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/footprints/scenic/:
+    get:
+      operationId: china_footprints_scenic_retrieve
+      description: The whole catalogue is returned unless you filter it; coordinates
+        are WGS-84.
+      summary: List 5A and 4A scenic spots with your check-in status
+      parameters:
+      - in: query
+        name: checked_in
+        schema:
+          type: boolean
+        description: '`true` for spots you have visited, `false` for the rest. Omit
+          for all.'
+      - in: query
+        name: level
+        schema:
+          type: string
+        description: Only `5A` or `4A` spots.
+      - in: query
+        name: province
+        schema:
+          type: string
+        description: A 6-digit province adcode, e.g. `510000`.
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenicFootprintList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+  /api/china/footprints/summary/:
+    get:
+      operationId: china_footprints_summary_retrieve
+      description: Counts use distinct targets, so visiting the same place twice never
+        lights it twice.
+      summary: Get your China footprint summary
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootprintSummary'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+  /api/china/footprints/transport/:
+    get:
+      operationId: china_footprints_transport_retrieve
+      description: '`kind` picks the catalogue: `rail_line` or `national_road`.'
+      summary: List high-speed rail lines or national roads with your check-in status
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+        description: '`rail_line` for high-speed rail lines, `national_road` for national
+          roads.'
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportFootprintList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+  /api/china/home-dashboard/:
+    get:
+      operationId: china_home_dashboard_retrieve
+      description: |-
+        Every module is built on its own: a failing one becomes `null` (or `[]` for the
+        schedule) instead of failing the whole screen.
+      summary: Get the China home dashboard
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeDashboard'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+  /api/china/map/reverse/:
+    get:
+      operationId: china_map_reverse_retrieve
+      description: |-
+        Healthy AMap answers are cached for 7 days per coordinate. The `lat` and `lon` you sent
+        are echoed unchanged; the provider is asked in GCJ-02.
+      summary: Resolve coordinates to an address
+      parameters:
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+        required: true
+      - in: query
+        name: lon
+        schema:
+          type: number
+          format: double
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapReverseResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Too many requests (`throttled`). Wait and retry.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapReverseResponse'
+          description: Both map providers failed. No provider detail or key is returned.
+  /api/china/map/search/:
+    get:
+      operationId: china_map_search_retrieve
+      description: |-
+        Healthy AMap results are cached for 10 minutes per `(q, city, page, size)`. When AMap
+        fails the answer comes from OpenStreetMap with `degraded: true`, and that answer is not
+        cached. Coordinates are always WGS-84.
+      summary: Search places in China
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - in: query
+        name: page
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 1
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+        required: true
+      - in: query
+        name: size
+        schema:
+          type: integer
+          maximum: 25
+          minimum: 1
+          default: 20
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapSearchResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Too many requests (`throttled`). Wait and retry.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapSearchUnavailable'
+          description: Both map providers failed. No provider detail or key is returned.
+  /api/china/packing-templates/:
+    get:
+      operationId: china_packing_templates_retrieve
+      description: The templates ship with the server, so this endpoint never calls
+        an outside service.
+      summary: List the bundled pre-trip packing templates
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackingTemplateList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChinaDetailError'
+          description: The bundled packing templates could not be read.
+  /api/china/trip-ext/{kind}/:
+    get:
+      operationId: china_trip_ext_batch_retrieve
+      description: Records without an extension are listed too, with every field `null`.
+      summary: List the China extensions of one trip
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        description: '`transportation`, `lodging` or `location`.'
+        required: true
+      - in: query
+        name: trip_id
+        schema:
+          type: string
+        description: The trip (collection) whose records are listed.
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExtensionBatch'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/trip-ext/{kind}/{object_id}/:
+    get:
+      operationId: china_trip_ext_detail_retrieve
+      description: Every field is `null` until the extension is written.
+      summary: Get the China extension of one trip record
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        description: '`transportation`, `lodging` or `location`.'
+        required: true
+      - in: path
+        name: object_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExtensionDetail'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: china_trip_ext_detail_update
+      description: Fields that are left out are cleared. `201` when the extension
+        is created.
+      summary: Create or replace the China extension of a trip record
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        description: '`transportation`, `lodging` or `location`.'
+        required: true
+      - in: path
+        name: object_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChinaTripExtensionWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChinaTripExtensionWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChinaTripExtensionWriteRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExtensionDetail'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExtensionDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: china_trip_ext_detail_partial_update
+      description: Only the fields you send change. `201` when the extension is created.
+      summary: Create or update the China extension of a trip record
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        description: '`transportation`, `lodging` or `location`.'
+        required: true
+      - in: path
+        name: object_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChinaTripExtensionWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChinaTripExtensionWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChinaTripExtensionWriteRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExtensionDetail'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripExtensionDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: china_trip_ext_detail_destroy
+      description: The trip record itself is not touched.
+      summary: Remove the China extension of a trip record
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        description: '`transportation`, `lodging` or `location`.'
+        required: true
+      - in: path
+        name: object_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: The extension was removed; the trip record itself stays.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/weather/:
+    get:
+      operationId: china_weather_retrieve
+      description: |-
+        Send `adcode`, `city`, or both. A district without data falls back to its parent city
+        (`fallback_used: true`); when the provider fails, the last good answer is served with
+        `stale: true`.
+      summary: Get live weather and a 7-day forecast for a Chinese city
+      parameters:
+      - in: query
+        name: adcode
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+      - in: query
+        name: city
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChinaDetailError'
+          description: No city or district has weather data.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Too many requests (`throttled`). Wait and retry.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChinaDetailError'
+          description: The weather provider failed and no cached data is available.
   /api/collections/:
     get:
       operationId: collections_list
@@ -13073,6 +14304,55 @@ components:
     BlankEnum:
       enum:
       - ''
+    BudgetCategoryRow:
+      type: object
+      properties:
+        category:
+          type: string
+          description: One of the expense categories, e.g. `transport`.
+        total_spent_cents:
+          type: integer
+          description: Spent in this category, in CNY cents.
+        limit_cents:
+          type: integer
+          nullable: true
+          description: The limit set for this category, or `null` when there is none.
+        remaining_cents:
+          type: integer
+          nullable: true
+          description: '`limit_cents` minus `total_spent_cents`, or `null` without
+            a limit.'
+        is_over_limit:
+          type: boolean
+      required:
+      - category
+      - is_over_limit
+      - limit_cents
+      - remaining_cents
+      - total_spent_cents
+    BudgetSummary:
+      type: object
+      properties:
+        trip_id:
+          type: string
+          format: uuid
+        currency:
+          type: string
+        total_budget_cents:
+          type: integer
+        total_spent_cents:
+          type: integer
+        remaining_cents:
+          type: integer
+        is_over_budget:
+          type: boolean
+      required:
+      - currency
+      - is_over_budget
+      - remaining_cents
+      - total_budget_cents
+      - total_spent_cents
+      - trip_id
     CalendarEvent:
       type: object
       properties:
@@ -13190,6 +14470,22 @@ components:
       - id
       - name
       - num_locations
+    CategoryEnum:
+      enum:
+      - transport
+      - lodging
+      - ticket
+      - food
+      - shopping
+      - other
+      type: string
+      description: |-
+        * `transport` - 交通
+        * `lodging` - 住宿
+        * `ticket` - 门票
+        * `food` - 餐饮
+        * `shopping` - 购物
+        * `other` - 其他
     CategoryRequest:
       type: object
       properties:
@@ -13336,6 +14632,41 @@ components:
       required:
       - items
       - name
+    ChinaDetailError:
+      type: object
+      description: The body of the China endpoints that answer with a message only.
+      properties:
+        detail:
+          type: string
+          description: A message that can be shown to the user.
+      required:
+      - detail
+    ChinaFootprintKindEnum:
+      enum:
+      - region
+      - scenic
+      - rail_line
+      - national_road
+      type: string
+      description: |-
+        * `region` - 行政区划
+        * `scenic` - 景区
+        * `rail_line` - 高铁线路
+        * `national_road` - 国道
+    ChinaTransportKindEnum:
+      enum:
+      - rail_line
+      - national_road
+      type: string
+      description: |-
+        * `rail_line` - rail_line
+        * `national_road` - national_road
+    ChinaTripExtensionWriteRequest:
+      type: object
+      description: 'Either the extension fields themselves, or ``{"china_ext": {...}}``.'
+      properties:
+        china_ext:
+          $ref: '#/components/schemas/TripExtensionFieldsRequest'
     City:
       type: object
       description: Expose a model `coordinates` PointField as read-only latitude/longitude.
@@ -15286,6 +16617,162 @@ components:
       description: |-
         * `link` - link
         * `create` - create
+    FootprintAnnualReport:
+      type: object
+      properties:
+        year:
+          type: integer
+        new_provinces_count:
+          type: integer
+        new_cities_count:
+          type: integer
+        new_districts_count:
+          type: integer
+        new_scenic_count:
+          type: integer
+        new_scenic_5a_count:
+          type: integer
+        new_scenic_4a_count:
+          type: integer
+        new_rail_lines_count:
+          type: integer
+        new_national_roads_count:
+          type: integer
+        new_provinces:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionRef'
+        new_cities:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionRef'
+        new_districts:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionRef'
+        top_provinces:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProvince'
+        travel_days:
+          type: integer
+      required:
+      - new_cities
+      - new_cities_count
+      - new_districts
+      - new_districts_count
+      - new_national_roads_count
+      - new_provinces
+      - new_provinces_count
+      - new_rail_lines_count
+      - new_scenic_4a_count
+      - new_scenic_5a_count
+      - new_scenic_count
+      - top_provinces
+      - travel_days
+      - year
+    FootprintCheckIn:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/ChinaFootprintKindEnum'
+        target_code:
+          type: string
+          maxLength: 64
+        source:
+          allOf:
+          - $ref: '#/components/schemas/FootprintCheckInSourceEnum'
+          readOnly: true
+        visited_date:
+          type: string
+          format: date
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - source
+      - target_code
+      - updated_at
+    FootprintCheckInRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ChinaFootprintKindEnum'
+        target_code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        visited_date:
+          type: string
+          format: date
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+      required:
+      - kind
+      - target_code
+    FootprintCheckInSourceEnum:
+      enum:
+      - auto
+      - manual
+      type: string
+      description: |-
+        * `auto` - 自动匹配
+        * `manual` - 手动打卡
+    FootprintSummary:
+      type: object
+      properties:
+        provinces_count:
+          type: integer
+        provinces_total:
+          type: integer
+          description: Always `34`.
+        cities_count:
+          type: integer
+        districts_count:
+          type: integer
+        scenic_5a_count:
+          type: integer
+        scenic_4a_count:
+          type: integer
+        rail_lines_count:
+          type: integer
+        national_roads_count:
+          type: integer
+        province_adcodes:
+          type: array
+          items:
+            type: string
+      required:
+      - cities_count
+      - districts_count
+      - national_roads_count
+      - province_adcodes
+      - provinces_count
+      - provinces_total
+      - rail_lines_count
+      - scenic_4a_count
+      - scenic_5a_count
     FormatEnum:
       enum:
       - gpx
@@ -15365,6 +16852,34 @@ components:
           format: date-time
           nullable: true
           description: When the link stops working. Must be in the future.
+    HomeDashboard:
+      type: object
+      properties:
+        next_trip:
+          allOf:
+          - $ref: '#/components/schemas/NextTrip'
+          nullable: true
+        upcoming_schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleItem'
+        budget_summary:
+          allOf:
+          - $ref: '#/components/schemas/BudgetSummary'
+          nullable: true
+        footprint_summary:
+          allOf:
+          - $ref: '#/components/schemas/FootprintSummary'
+          nullable: true
+        generated_at:
+          type: string
+          format: date-time
+      required:
+      - budget_summary
+      - footprint_summary
+      - generated_at
+      - next_trip
+      - upcoming_schedule
     HostedAccount:
       type: object
       properties:
@@ -15970,6 +17485,14 @@ components:
       - span_end_index
       - start_datetime
       - updated_at
+    LevelEnum:
+      enum:
+      - 5A
+      - 4A
+      type: string
+      description: |-
+        * `5A` - 5A
+        * `4A` - 4A
     Location:
       type: object
       description: The ``images`` and ``attachments`` fields of records that carry
@@ -16975,6 +18498,142 @@ components:
       - id
       - is_visited
       - name
+    MapPlace:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        display_name:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          format: double
+          description: WGS-84 latitude.
+        lon:
+          type: number
+          format: double
+          description: WGS-84 longitude.
+        adcode:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        category:
+          type: string
+          description: One of `scenic`, `food`, `lodging`, `station`, … or `other`.
+        types:
+          type: string
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+      required:
+      - adcode
+      - category
+      - city
+      - display_name
+      - district
+      - id
+      - lat
+      - lon
+      - name
+      - provider
+      - province
+      - types
+    MapReverseResponse:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        degraded:
+          type: boolean
+        message:
+          type: string
+          nullable: true
+        display_name:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        street:
+          type: string
+          nullable: true
+        adcode:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          format: double
+          description: The latitude that was sent, unchanged.
+        lon:
+          type: number
+          format: double
+          description: The longitude that was sent, unchanged.
+      required:
+      - adcode
+      - city
+      - degraded
+      - display_name
+      - district
+      - lat
+      - lon
+      - message
+      - provider
+      - province
+      - street
+    MapSearchResponse:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        degraded:
+          type: boolean
+          description: '`true` when AMap failed and OpenStreetMap answered instead.'
+        message:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MapPlace'
+      required:
+      - degraded
+      - message
+      - provider
+      - results
+    MapSearchUnavailable:
+      type: object
+      properties:
+        provider:
+          type: string
+        degraded:
+          type: boolean
+        message:
+          type: string
+        results:
+          type: array
+          items:
+            type: string
+      required:
+      - degraded
+      - message
+      - provider
+      - results
     MapStyleEnum:
       enum:
       - default
@@ -17096,6 +18755,50 @@ components:
       required:
       - meta
       - status
+    NextTrip:
+      type: object
+      properties:
+        trip_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        destination:
+          type: string
+          nullable: true
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/NextTripStatusEnum'
+        days_offset:
+          type: integer
+          description: Days until the trip starts; `0` while it is active.
+        checklist_done:
+          type: integer
+        checklist_total:
+          type: integer
+      required:
+      - checklist_done
+      - checklist_total
+      - days_offset
+      - destination
+      - end_date
+      - start_date
+      - status
+      - title
+      - trip_id
+    NextTripStatusEnum:
+      enum:
+      - active
+      - upcoming
+      type: string
+      description: |-
+        * `active` - active
+        * `upcoming` - upcoming
     Note:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -17184,6 +18887,33 @@ components:
     NullEnum:
       enum:
       - null
+    PackingTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+      required:
+      - category
+      - id
+      - items
+      - name
+    PackingTemplateList:
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackingTemplate'
+      required:
+      - templates
     PaginatedImmichAssetList:
       type: object
       properties:
@@ -17461,6 +19191,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ChecklistItemRequest'
+    PatchedChinaTripExtensionWriteRequest:
+      type: object
+      description: 'Either the extension fields themselves, or ``{"china_ext": {...}}``.'
+      properties:
+        china_ext:
+          $ref: '#/components/schemas/TripExtensionFieldsRequest'
     PatchedCollectionItineraryDayRequest:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -17952,6 +19688,36 @@ components:
           type: string
           nullable: true
           maxLength: 100
+    PatchedTripBudgetRequest:
+      type: object
+      properties:
+        total_budget_cents:
+          type: integer
+          minimum: 0
+        category_limits_json: {}
+        note:
+          type: string
+    PatchedTripExpenseRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        amount_cents:
+          type: integer
+          minimum: 1
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        spent_date:
+          type: string
+          format: date
+        note:
+          type: string
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
     PatchedVisitRequest:
       type: object
       properties:
@@ -18915,6 +20681,14 @@ components:
         * `private` - Private
         * `signed_in` - Signed-in users
         * `public` - Public
+    ProviderEnum:
+      enum:
+      - amap
+      - osm
+      type: string
+      description: |-
+        * `amap` - amap
+        * `osm` - osm
     PublicProfile:
       type: object
       description: 'A user as anyone else sees them: the account-only fields are left
@@ -19328,6 +21102,16 @@ components:
       - num_cities
       - territory_country_code
       - territory_country_name
+    RegionRef:
+      type: object
+      properties:
+        adcode:
+          type: string
+        name:
+          type: string
+      required:
+      - adcode
+      - name
     ReorderEntryRequest:
       type: object
       properties:
@@ -19486,6 +21270,107 @@ components:
       - region
       - region_id
       - region_visited
+    ScenicFootprint:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+        province_adcode:
+          type: string
+        city_adcode:
+          type: string
+        region_text:
+          type: string
+        longitude:
+          type: number
+          format: double
+          description: WGS-84 longitude.
+        latitude:
+          type: number
+          format: double
+          description: WGS-84 latitude.
+        checked_in:
+          type: boolean
+        visit_count:
+          type: integer
+        last_visited_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - checked_in
+      - city_adcode
+      - code
+      - last_visited_date
+      - latitude
+      - level
+      - longitude
+      - name
+      - province_adcode
+      - region_text
+      - visit_count
+    ScenicFootprintList:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScenicFootprint'
+      required:
+      - count
+      - results
+    ScheduleItem:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ScheduleItemTypeEnum'
+        id:
+          type: string
+          format: uuid
+        trip_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        date:
+          type: string
+          format: date
+        start_at:
+          type: string
+          format: date-time
+          nullable: true
+        end_at:
+          type: string
+          format: date-time
+          nullable: true
+        location:
+          type: string
+          nullable: true
+      required:
+      - date
+      - end_at
+      - id
+      - location
+      - start_at
+      - title
+      - trip_id
+      - type
+    ScheduleItemTypeEnum:
+      enum:
+      - transport
+      - lodging
+      - attraction
+      type: string
+      description: |-
+        * `transport` - transport
+        * `lodging` - lodging
+        * `attraction` - attraction
     SearchHit:
       type: object
       properties:
@@ -20827,6 +22712,22 @@ components:
         * `Pacific/Truk` - Pacific/Truk
         * `Pacific/Wake` - Pacific/Wake
         * `Pacific/Wallis` - Pacific/Wallis
+    TopProvince:
+      type: object
+      properties:
+        adcode:
+          type: string
+        name:
+          type: string
+        visit_days:
+          type: integer
+        visit_count:
+          type: integer
+      required:
+      - adcode
+      - name
+      - visit_count
+      - visit_days
     Trail:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -20968,6 +22869,54 @@ components:
           maxLength: 255
       required:
       - name
+    TransportFootprint:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        start_city:
+          type: string
+          nullable: true
+        end_city:
+          type: string
+          nullable: true
+        region_hint:
+          type: string
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/ChinaTransportKindEnum'
+        checked_in:
+          type: boolean
+        visit_count:
+          type: integer
+        last_visited_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - checked_in
+      - code
+      - kind
+      - last_visited_date
+      - name
+      - visit_count
+    TransportFootprintList:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ChinaTransportKindEnum'
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportFootprint'
+      required:
+      - count
+      - kind
+      - results
     Transportation:
       type: object
       description: The ``images`` and ``attachments`` fields of records that carry
@@ -21233,6 +23182,298 @@ components:
         * `bike` - Bike
         * `walking` - Walking
         * `other` - Other
+    TripBudgetPayload:
+      type: object
+      properties:
+        trip_id:
+          type: string
+          format: uuid
+        currency:
+          type: string
+          description: Always `CNY`; every amount is in cents.
+        total_budget_cents:
+          type: integer
+        total_spent_cents:
+          type: integer
+        remaining_cents:
+          type: integer
+          description: Negative when the trip is over budget.
+        is_over_budget:
+          type: boolean
+        by_category:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetCategoryRow'
+        category_limits_json:
+          type: object
+          additionalProperties:
+            type: integer
+          description: Limits per category, in CNY cents.
+        note:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - by_category
+      - category_limits_json
+      - currency
+      - is_over_budget
+      - note
+      - remaining_cents
+      - total_budget_cents
+      - total_spent_cents
+      - trip_id
+      - updated_at
+    TripBudgetRequest:
+      type: object
+      properties:
+        total_budget_cents:
+          type: integer
+          minimum: 0
+        category_limits_json: {}
+        note:
+          type: string
+    TripExpense:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        trip_id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        amount_cents:
+          type: integer
+          minimum: 1
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        spent_date:
+          type: string
+          format: date
+        note:
+          type: string
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount_cents
+      - category
+      - id
+      - spent_date
+      - title
+      - trip_id
+    TripExpenseList:
+      type: object
+      properties:
+        trip_id:
+          type: string
+          format: uuid
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TripExpense'
+      required:
+      - count
+      - results
+      - trip_id
+    TripExpenseRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        amount_cents:
+          type: integer
+          minimum: 1
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        spent_date:
+          type: string
+          format: date
+        note:
+          type: string
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount_cents
+      - category
+      - spent_date
+      - title
+    TripExtensionBatch:
+      type: object
+      properties:
+        trip_id:
+          type: string
+          format: uuid
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TripExtensionBatchRow'
+      required:
+      - results
+      - trip_id
+    TripExtensionBatchRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        china_ext:
+          $ref: '#/components/schemas/TripExtensionFields'
+      required:
+      - china_ext
+      - id
+    TripExtensionDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The id of the trip record this extension belongs to.
+        china_ext:
+          $ref: '#/components/schemas/TripExtensionFields'
+      required:
+      - china_ext
+      - id
+    TripExtensionFields:
+      type: object
+      description: |-
+        Every field the three extension kinds can carry.
+
+        A response holds only the fields of the ``kind`` in the path; the rest are absent.
+      properties:
+        transport_mode:
+          type: string
+          nullable: true
+        terminal_or_waiting_area:
+          type: string
+          nullable: true
+        gate:
+          type: string
+          nullable: true
+        seat:
+          type: string
+          nullable: true
+        boarding_time:
+          type: string
+          format: date-time
+          nullable: true
+        highway_or_distance_note:
+          type: string
+          nullable: true
+        booking_note:
+          type: string
+          nullable: true
+        room_type:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        nearby_transit:
+          type: string
+          nullable: true
+        booking_channel_note:
+          type: string
+          nullable: true
+        reservation_required:
+          type: boolean
+          nullable: true
+        reservation_platform:
+          type: string
+          nullable: true
+        reservation_time:
+          type: string
+          format: date-time
+          nullable: true
+        opening_hours:
+          type: string
+          nullable: true
+        ticket_price_note:
+          type: string
+          nullable: true
+    TripExtensionFieldsRequest:
+      type: object
+      description: |-
+        Every field the three extension kinds can carry.
+
+        A response holds only the fields of the ``kind`` in the path; the rest are absent.
+      properties:
+        transport_mode:
+          type: string
+          nullable: true
+          minLength: 1
+        terminal_or_waiting_area:
+          type: string
+          nullable: true
+          minLength: 1
+        gate:
+          type: string
+          nullable: true
+          minLength: 1
+        seat:
+          type: string
+          nullable: true
+          minLength: 1
+        boarding_time:
+          type: string
+          format: date-time
+          nullable: true
+        highway_or_distance_note:
+          type: string
+          nullable: true
+          minLength: 1
+        booking_note:
+          type: string
+          nullable: true
+          minLength: 1
+        room_type:
+          type: string
+          nullable: true
+          minLength: 1
+        phone:
+          type: string
+          nullable: true
+          minLength: 1
+        nearby_transit:
+          type: string
+          nullable: true
+          minLength: 1
+        booking_channel_note:
+          type: string
+          nullable: true
+          minLength: 1
+        reservation_required:
+          type: boolean
+          nullable: true
+        reservation_platform:
+          type: string
+          nullable: true
+          minLength: 1
+        reservation_time:
+          type: string
+          format: date-time
+          nullable: true
+        opening_hours:
+          type: string
+          nullable: true
+          minLength: 1
+        ticket_price_note:
+          type: string
+          nullable: true
+          minLength: 1
     TripStatusEnum:
       enum:
       - upcoming
@@ -21668,6 +23909,100 @@ components:
       description: |-
         * `no_timestamps` - no_timestamps
         * `no_elevation` - no_elevation
+    WeatherForecast:
+      type: object
+      properties:
+        date:
+          type: string
+          nullable: true
+        week:
+          type: string
+          nullable: true
+        day_weather:
+          type: string
+          nullable: true
+        night_weather:
+          type: string
+          nullable: true
+        high_c:
+          type: integer
+          nullable: true
+        low_c:
+          type: integer
+          nullable: true
+        day_wind:
+          type: string
+          nullable: true
+      required:
+      - date
+      - day_weather
+      - day_wind
+      - high_c
+      - low_c
+      - night_weather
+      - week
+    WeatherLive:
+      type: object
+      properties:
+        weather:
+          type: string
+          nullable: true
+        temperature_c:
+          type: integer
+          nullable: true
+        wind_direction:
+          type: string
+          nullable: true
+        wind_power:
+          type: string
+          nullable: true
+        humidity_pct:
+          type: integer
+          nullable: true
+      required:
+      - humidity_pct
+      - temperature_c
+      - weather
+      - wind_direction
+      - wind_power
+    WeatherResponse:
+      type: object
+      properties:
+        provider:
+          type: string
+        resolved_adcode:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        fallback_used:
+          type: boolean
+          description: '`true` when the requested district had no data and a parent
+            city answered.'
+        stale:
+          type: boolean
+          description: '`true` when the upstream failed and cached data was served.'
+        updated_at:
+          type: string
+          format: date-time
+        live:
+          allOf:
+          - $ref: '#/components/schemas/WeatherLive'
+          nullable: true
+        forecasts:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeatherForecast'
+      required:
+      - city
+      - fallback_used
+      - forecasts
+      - live
+      - provider
+      - resolved_adcode
+      - stale
+      - updated_at
     WikipediaImage:
       type: object
       properties:
@@ -21808,6 +24143,10 @@ components:
       properties:
         enabled:
           type: boolean
+        social_enabled:
+          type: boolean
+          description: True when new accounts may register through a social provider
+            without an invitation.
         message:
           type: string
           nullable: true
@@ -21815,6 +24154,7 @@ components:
       required:
       - enabled
       - message
+      - social_enabled
     _SocialProvider:
       type: object
       properties:
@@ -21978,3 +24318,5 @@ tags:
   description: Subscriptions on hosted (cloud) servers.
 - name: Server
   description: Information about this server.
+- name: china
+  description: China edition extensions.

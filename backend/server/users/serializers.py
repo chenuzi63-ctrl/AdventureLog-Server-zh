@@ -270,6 +270,9 @@ class PasswordLoginSerializer(serializers.Serializer):
 
 class _RegistrationSerializer(serializers.Serializer):
     enabled = serializers.BooleanField()
+    social_enabled = serializers.BooleanField(
+        help_text='True when new accounts may register through a social provider without an invitation.',
+    )
     message = serializers.CharField(allow_blank=True, allow_null=True, help_text='Shown when sign-up is closed.')
 
 

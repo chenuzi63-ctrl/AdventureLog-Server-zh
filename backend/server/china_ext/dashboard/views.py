@@ -3,10 +3,12 @@
 import logging
 
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from china_ext.openapi import CHINA_TAG, HomeDashboardSerializer
 from .services import (
     SHANGHAI_TZ,
     build_budget_summary,
@@ -28,8 +30,15 @@ def _safe_summary(label, builder, fallback, user):
 
 class HomeDashboardView(APIView):
     permission_classes = [IsAuthenticated]
+    openapi_tags = [CHINA_TAG]
 
+    @extend_schema(responses=HomeDashboardSerializer)
     def get(self, request):
+        """Get the China home dashboard
+
+        Every module is built on its own: a failing one becomes `null` (or `[]` for the
+        schedule) instead of failing the whole screen.
+        """
         return Response({
             'next_trip': _safe_summary('next_trip', build_next_trip, None, request.user),
             'upcoming_schedule': _safe_summary(

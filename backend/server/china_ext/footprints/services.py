@@ -18,6 +18,43 @@ def _user_checkins(user):
     return FootprintCheckIn.objects.filter(user=user)
 
 
+def release_location_footprints(location):
+    """Drop footprint rows that would collide when ``location`` is SET_NULL.
+
+    A footprint row is identified by (user, kind, target_code, visited_date,
+    location) and the unique constraint treats NULL locations as equal.  When
+    a location is deleted every linked row becomes ``location_id=NULL``; if an
+    identical detached row already exists (or several linked rows share the
+    key) PostgreSQL rejects the bulk update and deletion fails with 409.
+
+    The detached row is kept; only duplicate rows about to become NULL are
+    removed before Django runs its deletion update.  ``pre_delete`` triggers
+    this for every delete path, so the operation is safe to repeat.
+    """
+    linked = list(
+        FootprintCheckIn.objects.filter(location_id=location.pk)
+        .order_by('id')
+        .values_list('id', 'user_id', 'kind', 'target_code', 'visited_date')
+    )
+    if not linked:
+        return 0
+    seen = set(
+        FootprintCheckIn.objects.filter(location__isnull=True).values_list(
+            'user_id', 'kind', 'target_code', 'visited_date'
+        )
+    )
+    duplicate_ids = []
+    for row_id, user_id, kind, target_code, visited_date in linked:
+        key = (user_id, kind, target_code, visited_date)
+        if key in seen:
+            duplicate_ids.append(row_id)
+        else:
+            seen.add(key)
+    if duplicate_ids:
+        FootprintCheckIn.objects.filter(pk__in=duplicate_ids).delete()
+    return len(duplicate_ids)
+
+
 def _target_codes(checkins, kind):
     return set(
         checkins.filter(kind=kind).values_list('target_code', flat=True).distinct()
