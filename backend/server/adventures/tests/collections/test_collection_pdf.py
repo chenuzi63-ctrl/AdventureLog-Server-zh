@@ -287,9 +287,9 @@ class TripBookTests(BookFixtureMixin, TestCase):
 
     def test_trip_book_has_the_trips_content(self):
         text = pdf_text(self.build(self.trip))
-        for expected in ('Paris in June', 'TRIP BOOK', 'Overview', 'Essentials', 'Day 1', 'Day 2', 'Day 3', 'Arrival',
+        for expected in ('Paris in June', '行程手册', '行程概览', '行前必备', '第 1 天', '第 2 天', '第 3 天', 'Arrival',
                          'Eiffel Tower', 'Louvre Museum', 'JFK', 'CDG', 'AF1234', 'HDM-48213', 'Hotel du Marais',
-                         '5:30 PM', 'OPTIONAL', 'Passport', 'Place index', 'Sam', 'Alex'):
+                         '17:30', '可选', 'Passport', '地点索引', 'Sam', 'Alex'):
             self.assertIn(expected, text)
 
     def test_costs_are_totalled_by_currency(self):
@@ -300,9 +300,9 @@ class TripBookTests(BookFixtureMixin, TestCase):
     def test_overview_links_to_the_page_each_day_starts_on(self):
         reader = PdfReader(io.BytesIO(self.build(self.trip)))
         text = '\n'.join(page.extract_text() for page in reader.pages)
-        self.assertRegex(text, r'Day 1 .*p\. \d+')
-        self.assertNotIn('p. –', text)  # the second pass filled every page number in
-        self.assertTrue(any(o.title.startswith('Day 1') for o in reader.outline if not isinstance(o, list)))
+        self.assertRegex(text, r'第 1 天.*第 \d+ 页')
+        self.assertNotIn('第 – 页', text)  # the second pass filled every page number in
+        self.assertTrue(any(o.title.startswith('第 1 天') for o in reader.outline if not isinstance(o, list)))
 
     def test_pages_say_how_many_there_are(self):
         reader = PdfReader(io.BytesIO(self.build(self.trip)))
@@ -313,17 +313,17 @@ class TripBookTests(BookFixtureMixin, TestCase):
         self.assertEqual(page_sizes(self.build(self.trip, paper='letter')), {LETTER_SIZE})
 
     def test_write_in_space_is_an_option(self):
-        self.assertNotIn('NOTES FROM THE DAY', pdf_text(self.build(self.trip, journal=False)))
+        self.assertNotIn('当日笔记', pdf_text(self.build(self.trip, journal=False)))
         with_lines = pdf_text(self.build(self.trip, journal=True))
-        self.assertIn('NOTES FROM THE DAY', with_lines)
-        self.assertIn('NOTES', with_lines.split('Place index')[-1])
+        self.assertIn('当日笔记', with_lines)
+        self.assertIn('笔记', with_lines.split('地点索引')[-1])
 
     def test_a_trip_with_nothing_scheduled_lists_everything(self):
         loose = Collection.objects.create(user=self.user, name='Loose Trip', type=Collection.Type.TRIP)
         loose.locations.add(self.eiffel)
         text = pdf_text(self.build(loose))
         self.assertIn('Eiffel Tower', text)
-        self.assertIn('Nothing is scheduled', text)
+        self.assertIn('还没有任何一天排了日程', text)
 
     def test_no_blank_last_page(self):
         reader = PdfReader(io.BytesIO(self.build(self.trip)))
@@ -348,15 +348,15 @@ class FieldGuideTests(BookFixtureMixin, TestCase):
 
     def test_field_guide_is_a_workbook(self):
         text = pdf_text(self.build(self.folder, journal=True))
-        for expected in ('FIELD GUIDE', 'Checklist', 'Boulangerie Utopie', 'Jardin du Luxembourg', 'VISITED ON', 'RATING',
-                         'NOTES', 'Places to add', 'Metro tip', '1 visited'):
+        for expected in ('地点手册', '清单', 'Boulangerie Utopie', 'Jardin du Luxembourg', '到访日期', '评分',
+                         '笔记', '待添加地点', 'Metro tip', '已到访 1 个'):
             self.assertIn(expected, text)
-        self.assertIn('Mar 02, 2026', text)  # a place already visited has its date filled in
+        self.assertIn('2026年3月2日', text)  # a place already visited has its date filled in
 
     def test_without_write_in_space_it_is_a_read_only_guide(self):
         text = pdf_text(self.build(self.folder, journal=False))
         self.assertIn('Boulangerie Utopie', text)
-        for absent in ('VISITED ON', 'Places to add'):
+        for absent in ('到访日期', '待添加地点'):
             self.assertNotIn(absent, text)
 
     def test_filenames_tell_the_two_books_apart(self):
@@ -369,7 +369,7 @@ class FieldGuideTests(BookFixtureMixin, TestCase):
         groups = group_places(list(folder.locations.all()))
         self.assertEqual([g.title for g in groups], ['Bakery', 'Park'])
         one = [l for l in folder.locations.all() if l.name == 'Boulangerie Utopie']
-        self.assertEqual([g.title for g in group_places(one)], ['Places'])
+        self.assertEqual([g.title for g in group_places(one)], ['地点'])
 
     def test_an_empty_folder_still_makes_a_pdf(self):
         empty = Collection.objects.create(user=self.user, name='Empty')
@@ -504,13 +504,13 @@ class PdfApiTests(BookFixtureMixin, TestCase):
         response = self.client.get(f'/api/collections/{self.trip.id}/pdf/?paper=letter&journal=true&photos=false')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(page_sizes(response.content), {LETTER_SIZE})
-        self.assertIn('NOTES FROM THE DAY', pdf_text(response.content))
+        self.assertIn('当日笔记', pdf_text(response.content))
         self.assertIn('Paris_in_June_trip_book.pdf', response['Content-Disposition'])
 
     def test_get_without_options_picks_a_folder_default(self):
         response = self.client.get(f'/api/collections/{self.folder.id}/pdf/')
         self.assertEqual(page_sizes(response.content), {A4_SIZE})
-        self.assertIn('VISITED ON', pdf_text(response.content))
+        self.assertIn('到访日期', pdf_text(response.content))
         self.assertIn('Best_Bakeries_field_guide.pdf', response['Content-Disposition'])
 
     def test_bad_options_are_refused(self):
@@ -534,3 +534,72 @@ class PdfApiTests(BookFixtureMixin, TestCase):
         response = self.client.post(f'/api/collections/{self.folder.id}/pdf/')
         self.assertEqual(response.status_code, 202)
         self.assertEqual(BackgroundJob.objects.get(pk=response.json()['id']).params['options'], {'photos': True, 'journal': None})
+
+
+class ChineseBookTests(TestCase):
+    """The books are written in Chinese: the font has to be able to draw it, and the dates read
+    the way a Chinese calendar does."""
+
+    def test_the_body_font_can_draw_chinese(self):
+        from adventures.services.exports.pdf.fonts import BODY_FONT, _has_cjk, ensure_pdf_fonts
+
+        body, _ = ensure_pdf_fonts()
+        self.assertEqual(body, BODY_FONT)
+        self.assertTrue(_has_cjk(body), 'the PDF body font has no Chinese glyphs')
+
+    def test_dates_read_like_a_chinese_calendar(self):
+        from adventures.services.exports.pdf.text import format_date, format_datetime
+
+        self.assertEqual(format_date(date(2026, 12, 31)), '2026年12月31日 周四')
+        self.assertEqual(format_datetime(datetime(2026, 12, 31, 17, 30)), '2026年12月31日 17:30')
+
+    def test_a_place_qr_opens_a_map_reachable_from_china(self):
+        from adventures.services.exports.pdf.writein import map_link
+
+        self.assertTrue(map_link(39.9042, 116.4074).startswith('https://uri.amap.com/marker?position='))
+
+
+class GeoTests(TestCase):
+    def test_mainland_points_move_into_gcj02(self):
+        from adventures.services.exports.pdf.geo import wgs84_to_gcj02
+
+        lat, lon = wgs84_to_gcj02(39.9042, 116.4074)
+        shift = abs(lat - 39.9042) + abs(lon - 116.4074)
+        self.assertGreater(shift, 0.001)  # a few hundred metres
+        self.assertLess(shift, 0.02)
+
+    def test_points_outside_china_stay_put(self):
+        from adventures.services.exports.pdf.geo import wgs84_to_gcj02
+
+        self.assertEqual(wgs84_to_gcj02(48.8584, 2.2945), (48.8584, 2.2945))
+
+    def test_only_chinese_tile_hosts_are_read_as_gcj02(self):
+        from adventures.services.exports.pdf.geo import is_gcj02_tile_url
+
+        self.assertTrue(is_gcj02_tile_url('https://webrd01.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}'))
+        self.assertFalse(is_gcj02_tile_url('https://tile.openstreetmap.org/{z}/{x}/{y}.png'))
+
+
+class MapSketchTests(TestCase):
+    """With no basemap the map is a route sketch: white paper, numbered stops, their names."""
+
+    POINTS = [
+        maps.MapPoint(39.9042, 116.4074, '1', name='天安门'),
+        maps.MapPoint(39.9163, 116.3972, '2', name='故宫博物院'),
+    ]
+    LEGS = [maps.MapLeg((39.9042, 116.4074), (39.9163, 116.3972))]
+
+    def render(self, points):
+        with override_settings(PDF_MAP_TILES=False):
+            return maps.MapRenderer().render(points, 515, 260, self.LEGS)
+
+    def test_the_sketch_is_white_paper_not_a_grey_lattice(self):
+        image = PILImage.open(io.BytesIO(self.render(self.POINTS))).convert('RGB')
+        colours = image.getcolors(maxcolors=1 << 24)
+        white = next(count for count, colour in colours if colour == (255, 255, 255))
+        self.assertGreater(white / (image.width * image.height), 0.9)
+
+    def test_the_sketch_names_its_stops(self):
+        named = self.render(self.POINTS)
+        unnamed = self.render([maps.MapPoint(p.lat, p.lon, p.label, p.color) for p in self.POINTS])
+        self.assertNotEqual(named, unnamed)

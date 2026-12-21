@@ -2,8 +2,9 @@
 Maps for the printed book: a few pins and a route drawn on a basemap.
 
 The basemap comes from a tile server (``PDF_MAP_TILE_URL``). While one book is made, a tile
-that cannot be fetched, or running out of time, switches every later map to a plain
-drawing (grid and scale bar), so a slow or blocked tile server costs seconds, not minutes.
+that cannot be fetched, or running out of time, switches every later map to a route sketch
+(white paper, numbered stops joined by lines, each stop named), so a slow or blocked tile
+server costs seconds, not minutes - and never leaves an empty grey lattice on the page.
 """
 
 from __future__ import annotations
@@ -12,13 +13,15 @@ import io
 import logging
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Dict, Optional, Sequence, Tuple
 
 import requests
 from django.conf import settings
 from PIL import Image, ImageDraw, ImageFont
+
+from .geo import is_gcj02_tile_url, wgs84_to_gcj02
 
 logger = logging.getLogger(__name__)
 
@@ -28,13 +31,13 @@ PRINT_SCALE = 2
 MAX_TILES = 36
 MAX_ZOOM = 17
 TILE_TIMEOUT = 5
-# Seconds a whole book may spend fetching tiles before the rest of the maps are drawn plain.
+# Seconds a whole book may spend fetching tiles before the rest of the maps are drawn as sketches.
 TILE_BUDGET = 25
 USER_AGENT = 'AdventureLog/pdf-export (self-hosted travel planner)'
 
-BACKGROUND = (238, 243, 242)
-GRID = (214, 224, 222)
+BACKGROUND = (255, 255, 255)
 ROUTE = (15, 23, 42)
+NAME_INK = (71, 85, 105)
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,8 @@ class MapPoint:
     lon: float
     label: str = ''
     color: str = '#0d9488'
+    # The place's name, written beside the pin when there is no basemap to read it off.
+    name: str = ''
 
 
 @dataclass(frozen=True)
@@ -103,9 +108,9 @@ def fetch_tile(url_template: str, zoom: int, x: int, y: int) -> Image.Image:
 
 @lru_cache(maxsize=4)
 def _font(size: int, bold: bool) -> ImageFont.ImageFont:
-    from .fonts import BOLD_FONT, _SYSTEM_FONT_CANDIDATES, BODY_FONT  # noqa: PLC0415
+    from .fonts import candidate_paths  # noqa: PLC0415
 
-    for path in _SYSTEM_FONT_CANDIDATES[BOLD_FONT if bold else BODY_FONT]:
+    for path in candidate_paths(bold):
         if path.is_file():
             try:
                 return ImageFont.truetype(str(path), size)
@@ -174,6 +179,16 @@ class MapRenderer:
         key = (tuple(points), tuple(legs), round(width), round(height))
         if key in self._rendered:
             return self._rendered[key]
+        if self.tiles_enabled and is_gcj02_tile_url(self.url_template):
+            # The basemap is drawn in GCJ-02: move the pins onto it rather than leaving them
+            # a few hundred metres off.
+            def shifted(point: MapPoint) -> MapPoint:
+                lat, lon = wgs84_to_gcj02(point.lat, point.lon)
+                return replace(point, lat=lat, lon=lon)
+
+            points = [shifted(p) for p in points]
+            legs = [replace(leg, start=wgs84_to_gcj02(*leg.start), end=wgs84_to_gcj02(*leg.end))
+                    for leg in legs]
         coords = [(p.lat, p.lon) for p in points]
         for leg in legs:
             coords.extend([leg.start, leg.end])
@@ -190,7 +205,7 @@ class MapRenderer:
 
         have_basemap = self._paint_tiles(image, zoom, left, top, width, height, s)
         if not have_basemap:
-            self._paint_plain(image, zoom, left, top, s)
+            self._paint_sketch(image, zoom, left, top, s)
         draw = ImageDraw.Draw(image)
 
         def to_px(lat: float, lon: float) -> Tuple[float, float]:
@@ -199,6 +214,8 @@ class MapRenderer:
 
         self._draw_legs(draw, legs, to_px, s)
         self._draw_pins(draw, points, to_px, s)
+        if not have_basemap:
+            self._draw_names(draw, points, to_px, s, px_w, px_h)
         self._draw_credit(draw, px_w, px_h, s, have_basemap)
 
         buffer = io.BytesIO()
@@ -251,39 +268,48 @@ class MapRenderer:
         self.used_tiles = True
         return True
 
-    def _paint_plain(self, image: Image.Image, zoom: int, left: float, top: float, s: int) -> None:
-        """Background, a lat/lon grid, and a scale bar - the map when there is no basemap."""
+    def _paint_sketch(self, image: Image.Image, zoom: int, left: float, top: float, s: int) -> None:
+        """White paper and a scale bar - the map when there is no basemap. The stops, the lines
+        between them and their names are drawn on top, so the page shows a route sketch instead
+        of an empty grey lattice."""
         draw = ImageDraw.Draw(image)
         w, h = image.size
-        right, bottom = left + w / s, top + h / s
-        # Degrees between grid lines: about one every 90 points.
+        bottom = top + h / s
         scale = TILE_SIZE * (2 ** zoom)
-        deg_per_px = 360.0 / scale
-        target = deg_per_px * 90
-        step = next((d for d in (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 45) if d >= target), 45)
-        lon_left = left / scale * 360 - 180
-        lon_right = right / scale * 360 - 180
-        lon = math.floor(lon_left / step) * step
-        while lon <= lon_right:
-            x = ((lon + 180) / 360 * scale - left) * s
-            draw.line([(x, 0), (x, h)], fill=GRID, width=max(1, s))
-            lon += step
-        lat_top = self._lat_from_world_y(top, scale)
-        lat_bottom = self._lat_from_world_y(bottom, scale)
-        lat = math.floor(lat_bottom / step) * step
-        while lat <= lat_top:
-            _, y = world_pixel(lat, 0, zoom)
-            draw.line([(0, (y - top) * s), (w, (y - top) * s)], fill=GRID, width=max(1, s))
-            lat += step
-
         mid_lat = self._lat_from_world_y((top + bottom) / 2, scale)
         meters_per_px = 156543.03392 * math.cos(math.radians(mid_lat)) / (2 ** zoom) * (TILE_SIZE / 256)
         bar_m = _nice_distance(meters_per_px * 110)
         bar_px = bar_m / meters_per_px * s
-        label = f'{bar_m / 1000:g} km' if bar_m >= 1000 else f'{bar_m:g} m'
+        label = f'{bar_m / 1000:g} 公里' if bar_m >= 1000 else f'{bar_m:g} 米'
         x0, y0 = 14 * s, h - 22 * s
         draw.rectangle([x0, y0, x0 + bar_px, y0 + 3 * s], fill=ROUTE)
         draw.text((x0, y0 - 14 * s), label, fill=ROUTE, font=_font(9 * s, True))
+
+    def _draw_names(
+        self,
+        draw: ImageDraw.ImageDraw,
+        points: Sequence[MapPoint],
+        to_px,
+        s: int,
+        width: int,
+        height: int,
+    ) -> None:
+        """The name of each stop beside its numbered pin. Only on the sketch: with a basemap the
+        name is already on the map."""
+        font = _font(8 * s, False)
+        radius = 12 * s
+        for point in points:
+            if not point.name:
+                continue
+            name = point.name if len(point.name) <= 14 else point.name[:13] + '…'
+            box = draw.textbbox((0, 0), name, font=font)
+            text_w, text_h = box[2] - box[0], box[3] - box[1]
+            x, y = to_px(point.lat, point.lon)
+            # Beside the pin, or on its other side when it would run off the page.
+            left = x + radius if x + radius + text_w + 4 * s <= width else x - radius - text_w - 4 * s
+            top = min(max(y - text_h / 2, 2 * s), height - text_h - 2 * s)
+            draw.rectangle([left - 2 * s, top - 2 * s, left + text_w + 2 * s, top + text_h + 2 * s], fill=BACKGROUND)
+            draw.text((left, top - box[1]), name, fill=NAME_INK, font=font)
 
     @staticmethod
     def _lat_from_world_y(y: float, scale: float) -> float:
@@ -320,7 +346,7 @@ class MapRenderer:
                 draw.text((x, y), point.label, fill=(255, 255, 255), font=font, anchor='mm')
 
     def _draw_credit(self, draw: ImageDraw.ImageDraw, w: int, h: int, s: int, have_basemap: bool) -> None:
-        text = self.attribution if have_basemap else 'No basemap - offline drawing'
+        text = self.attribution if have_basemap else '路线示意图（未加载底图）'
         if not text:
             return
         font = _font(7 * s, False)
@@ -328,4 +354,4 @@ class MapRenderer:
         tw, th = box[2] - box[0], box[3] - box[1]
         pad = 3 * s
         draw.rectangle([w - tw - 2 * pad, h - th - 2 * pad, w, h], fill=(255, 255, 255))
-        draw.text((w - tw - pad, h - th - pad - box[1]), text, fill=(71, 85, 105), font=font)
+        draw.text((w - tw - pad, h - th - pad - box[1]), text, fill=NAME_INK, font=font)

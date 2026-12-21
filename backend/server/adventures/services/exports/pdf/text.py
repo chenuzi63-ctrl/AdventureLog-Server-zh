@@ -21,6 +21,9 @@ _MAX_PDF_PARAGRAPH_CHARS = 2000
 # Tour notes can be long; still cap so a single export cannot explode.
 NOTE_PDF_MAX_LENGTH = 100_000
 
+# Monday first, the way a Chinese calendar is written.
+WEEKDAYS = ('一', '二', '三', '四', '五', '六', '日')
+
 
 def plain_text(value: Optional[str], max_length: int = 2000) -> str:
     if not value:
@@ -71,24 +74,33 @@ def body_paragraphs(value: Optional[str], style, max_length: int = 2000) -> List
     return [Paragraph(pdf_markup(chunk), style) for chunk in _iter_text_chunks(text)]
 
 
-def format_date(d: Optional[date]) -> str:
+def format_day(d: Optional[date]) -> str:
+    """``2026年3月2日``"""
     if not d:
         return ''
-    return d.strftime('%A, %B %d, %Y')
+    return f'{d.year}年{d.month}月{d.day}日'
+
+
+def format_date(d: Optional[date]) -> str:
+    """``2026年6月12日 周五``"""
+    if not d:
+        return ''
+    return f'{format_day(d)} 周{WEEKDAYS[d.weekday()]}'
 
 
 def clock_text(dt: datetime) -> str:
-    return f'{dt.hour % 12 or 12}:{dt.minute:02d} {"AM" if dt.hour < 12 else "PM"}'
+    """24-hour clock, the way a Chinese timetable reads."""
+    return f'{dt.hour:02d}:{dt.minute:02d}'
 
 
 def format_datetime(dt: Optional[datetime], tz_name: Optional[str] = None) -> str:
-    """"Jun 5, 2026" at midnight, else "Jun 5, 2026 3:00 PM (Europe/Paris)"."""
+    """"2026年6月5日" at midnight, else "2026年6月5日 15:00（Europe/Paris）"."""
     if not dt:
         return ''
-    day = f'{dt:%b} {dt.day}, {dt.year}'
+    day = f'{dt.year}年{dt.month}月{dt.day}日'
     if dt.hour == 0 and dt.minute == 0 and dt.second == 0:
         return day
-    suffix = f' ({tz_name})' if tz_name else ''
+    suffix = f'（{tz_name}）' if tz_name else ''
     return f'{day} {clock_text(dt)}{suffix}'
 
 

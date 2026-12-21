@@ -144,7 +144,7 @@ def _group_indexed_days(collection: Collection) -> Tuple[List[Dict[str, Any]], L
                     overnight.append(obj)
 
         anchored_date = _projected_date(collection.start_date, day.index)
-        label = f'Day {day.index}'
+        label = f'第 {day.index} 天'
         if anchored_date:
             label = f'{label} · {format_date(anchored_date)}'
         groups.append(
@@ -310,7 +310,7 @@ def visit_info(location: Location) -> Tuple[bool, Optional[date]]:
     return visited, max(dates) if dates else None
 
 
-COST_LABELS = OrderedDict([('lodging', 'Stays'), ('transportation', 'Transport'), ('location', 'Places')])
+COST_LABELS = OrderedDict([('lodging', '住宿'), ('transportation', '交通'), ('location', '地点')])
 
 
 def cost_summary(collection: Collection) -> List[Dict[str, Any]]:

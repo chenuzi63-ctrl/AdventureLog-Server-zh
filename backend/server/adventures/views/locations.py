@@ -38,6 +38,7 @@ from adventures.services.exports.share_image import (
     get_location_for_share,
     resolve_share_page_url,
     share_image_filename,
+    wants_qr,
 )
 from adventures.services.geocoding.assignment import apply_reverse_geocode_result
 from adventures.services.location_collections import link_location, placements_for, unlink_location
@@ -346,7 +347,10 @@ class LocationViewSet(ConditionalWritesMixin, ClientIdsMixin, PaginatedResponseM
         location = self.get_object()
         try:
             location = get_location_for_share(location.id)
-            png_bytes = build_share_image(location, aspect, resolve_share_page_url(request, f'/locations/{location.id}'))
+            png_bytes = build_share_image(
+                location, aspect, resolve_share_page_url(request, f'/locations/{location.id}'),
+                wants_qr(location, params.get('qr')),
+            )
         except Exception:
             logger.exception('Failed to generate share image for location %s', location.id)
             raise APIError('The share image could not be made. Please try again later.', code='server_error', status=500)

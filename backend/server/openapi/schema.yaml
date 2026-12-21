@@ -6361,7 +6361,8 @@ paths:
       operationId: collections_share_image
       description: |-
         A branded PNG for social media with the cover photo, name, dates and a link. Public
-        collections can be fetched without signing in.
+        collections can be fetched without signing in. A private collection gets no QR code
+        unless `qr=1` is sent: its link would answer 404 for whoever scanned it.
       summary: Get a share card
       parameters:
       - in: path
@@ -6386,6 +6387,12 @@ paths:
           format: uuid
         description: A UUID string identifying this collection.
         required: true
+      - in: query
+        name: qr
+        schema:
+          type: boolean
+        description: Draw the link QR code. Defaults to on for a public collection
+          and off for a private one, whose link would not open for whoever scans it.
       tags:
       - Collections
       security:
@@ -9486,6 +9493,13 @@ paths:
           format: uuid
         description: A UUID string identifying this location.
         required: true
+      - in: query
+        name: qr
+        schema:
+          type: boolean
+          nullable: true
+        description: Draw the link QR code. Defaults to on for a public place and
+          off for a private one, whose link would not open for whoever scans it.
       tags:
       - Locations
       security:

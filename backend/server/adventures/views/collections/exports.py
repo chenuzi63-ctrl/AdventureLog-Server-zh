@@ -35,6 +35,7 @@ from adventures.services.exports.share_image import (
     get_collection_for_share,
     resolve_share_page_url,
     share_image_filename,
+    wants_qr,
 )
 
 User = get_user_model()
@@ -48,6 +49,11 @@ ASPECT_PARAMETER = OpenApiParameter(
 )
 DOWNLOAD_PARAMETER = OpenApiParameter(
     'download', OpenApiTypes.BOOL, description='Send as an attachment instead of inline.'
+)
+QR_PARAMETER = OpenApiParameter(
+    'qr', OpenApiTypes.BOOL,
+    description='Draw the link QR code. Defaults to on for a public collection and off for a private '
+                'one, whose link would not open for whoever scans it.',
 )
 
 
@@ -110,7 +116,7 @@ class ExportActionsMixin:
         return response
 
     @extend_schema(
-        parameters=[ASPECT_PARAMETER, DOWNLOAD_PARAMETER],
+        parameters=[ASPECT_PARAMETER, DOWNLOAD_PARAMETER, QR_PARAMETER],
         responses={(200, 'image/png'): OpenApiResponse(response=bytes, description='A PNG image.')},
     )
     @action(detail=True, methods=['get'], url_path=r'share-image/(?P<aspect>square|story|landscape)')
@@ -119,13 +125,16 @@ class ExportActionsMixin:
         Get a share card
 
         A branded PNG for social media with the cover photo, name, dates and a link. Public
-        collections can be fetched without signing in.
+        collections can be fetched without signing in. A private collection gets no QR code
+        unless `qr=1` is sent: its link would answer 404 for whoever scanned it.
         """
         collection = self.get_object()
         try:
             collection = get_collection_for_share(collection.id)
             page_url = resolve_share_page_url(request, f'/collections/{collection.id}')
-            png_bytes = build_share_image(collection, aspect, page_url)
+            png_bytes = build_share_image(
+                collection, aspect, page_url, wants_qr(collection, request.query_params.get('qr'))
+            )
         except Exception:
             logger.exception('Failed to generate share image for collection %s', collection.id)
             raise APIError('The share image could not be made. Please try again later.', code='server_error', status=500)
