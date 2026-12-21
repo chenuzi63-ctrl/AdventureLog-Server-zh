@@ -252,11 +252,11 @@ class PdfDayTests(DayPlanTestBase):
         convert_collection(trip)
         groups, _, _ = group_itinerary_days(trip)
         self.assertEqual(len(groups), 2)
-        self.assertTrue(groups[0]['display_date'].startswith('Day 1 · '))
+        self.assertTrue(groups[0]['display_date'].startswith('第 1 天 · '))
         self.assertIn('2026', groups[1]['display_date'])
 
         loose = Collection.objects.create(user=self.user, name='Loose', type='trip')
         build_days(loose, 2)
         groups, _, _ = group_itinerary_days(loose)
-        self.assertEqual([g['display_date'] for g in groups], ['Day 1', 'Day 2'])
+        self.assertEqual([g['display_date'] for g in groups], ['第 1 天', '第 2 天'])
         self.assertTrue(build_collection_pdf(loose).startswith(b'%PDF'))
