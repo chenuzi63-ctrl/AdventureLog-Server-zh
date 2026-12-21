@@ -98,7 +98,7 @@ class BookDoc(BaseDocTemplate):
             topMargin=TOP_MARGIN,
             bottomMargin=BOTTOM_MARGIN,
             title=title,
-            author='AdventureLog',
+            author='旅迹',
         )
         self.kind_label = kind_label
         self.footer_text = footer_text
@@ -157,7 +157,8 @@ class BookDoc(BaseDocTemplate):
         canv.drawString(MARGIN + 11, height - 37.5, label)
         canv.setFont(ensure_pdf_fonts()[0], 8)
         canv.setFillColor(COLOR_FAINT)
-        canv.drawString(MARGIN, 30, f'Made with AdventureLog on {date.today():%b} {date.today().day}, {date.today().year}')
+        today = date.today()
+        canv.drawString(MARGIN, 30, f'由 旅迹 生成于 {today.year}年{today.month}月{today.day}日')
         canv.restoreState()
 
     def _paint_body(self, canv, doc):
@@ -177,7 +178,7 @@ class BookDoc(BaseDocTemplate):
         # Footer: page x of y.
         canv.setFont(body, 8)
         canv.setFillColor(COLOR_FAINT)
-        canv.drawString(MARGIN, 30, 'Made with AdventureLog')
+        canv.drawString(MARGIN, 30, '由 旅迹 生成')
         pages = f'{self.page} / {self.total_pages}' if self.total_pages else str(self.page)
         canv.drawRightString(width - MARGIN, 30, pages)
         canv.restoreState()
@@ -237,11 +238,11 @@ def render_book(
 
 
 def cover_date_line(start: Optional[date], end: Optional[date]) -> str:
-    """"Jun 12 – Jun 19, 2026"""
+    """"2026年6月12日 – 6月19日" """
     if not start:
         return ''
     if not end or end == start:
-        return f'{start:%b} {start.day}, {start.year}'
+        return f'{start.year}年{start.month}月{start.day}日'
     if start.year == end.year:
-        return f'{start:%b} {start.day} – {end:%b} {end.day}, {end.year}'
-    return f'{start:%b} {start.day}, {start.year} – {end:%b} {end.day}, {end.year}'
+        return f'{start.year}年{start.month}月{start.day}日 – {end.month}月{end.day}日'
+    return f'{start.year}年{start.month}月{start.day}日 – {end.year}年{end.month}月{end.day}日'

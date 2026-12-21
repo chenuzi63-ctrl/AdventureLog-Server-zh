@@ -8,12 +8,11 @@ from typing import Any, List, Optional, Sequence, Tuple
 
 from reportlab.platypus import Image, KeepTogether, Paragraph, Spacer, Table, TableStyle
 
-from core.formatting import format_short_date
 
 from .fonts import escape_xml, pdf_markup, renderable_icon
 from .layout import Ctx
 from .maps import MapLeg, MapPoint
-from .text import NOTE_PDF_MAX_LENGTH, body_paragraphs, format_datetime, format_money
+from .text import NOTE_PDF_MAX_LENGTH, body_paragraphs, format_datetime, format_day, format_money
 from .theme import (
     COLOR_BORDER,
     COLOR_LIGHT_BG,
@@ -30,6 +29,32 @@ TIME_COL = 56
 MARKER_COL = 30
 PLACE_DESCRIPTION_MAX = 1200
 
+# The kinds of transport and stay, as the book prints them.
+TRANSPORT_KINDS = {
+    'car': '自驾',
+    'motorcycle': '摩托车',
+    'plane': '航班',
+    'train': '火车',
+    'bus': '大巴',
+    'boat': '轮渡',
+    'bike': '骑行',
+    'walking': '步行',
+    'other': '其他',
+}
+LODGING_KINDS = {
+    'hotel': '酒店',
+    'hostel': '青旅',
+    'resort': '度假村',
+    'bnb': '民宿',
+    'campground': '营地',
+    'cabin': '木屋',
+    'apartment': '公寓',
+    'house': '民居',
+    'villa': '别墅',
+    'motel': '汽车旅馆',
+    'other': '其他',
+}
+
 
 def P(text: str, style) -> Paragraph:
     """A paragraph of plain text (escaped, emoji in the emoji font)."""
@@ -43,7 +68,7 @@ def link(url: str, label: str) -> str:
 def clock(value: Optional[time]) -> str:
     if not value:
         return ''
-    return f'{value.hour % 12 or 12}:{value.minute:02d} {"AM" if value.hour < 12 else "PM"}'
+    return f'{value.hour:02d}:{value.minute:02d}'
 
 
 def point_latlon(point) -> Optional[Tuple[float, float]]:
@@ -83,11 +108,11 @@ def geo_text(location) -> str:
 def _extras(ctx: Ctx, rating, price_text: str, url: Optional[str]) -> Optional[Paragraph]:
     parts = []
     if rating is not None:
-        parts.append(f'Rating {rating:g}/5')
+        parts.append(f'评分 {rating:g}/5')
     if price_text:
         parts.append(pdf_markup(price_text))
     if url:
-        parts.append(link(url, 'Link'))
+        parts.append(link(url, '链接'))
     if not parts:
         return None
     return Paragraph(' · '.join(p if '<' in p else pdf_markup(p) for p in parts), ctx.styles['ItemMeta'])
@@ -95,7 +120,7 @@ def _extras(ctx: Ctx, rating, price_text: str, url: Optional[str]) -> Optional[P
 
 def place_text(ctx: Ctx, location, *, description_max: int = PLACE_DESCRIPTION_MAX, category: bool = True, visits: Optional[bool] = None) -> List:
     s = ctx.styles
-    out: List = [P(location.name or 'Place', s['ItemTitle'])]
+    out: List = [P(location.name or '地点', s['ItemTitle'])]
     if category and category_text(location):
         out.append(P(category_text(location), s['ItemMeta']))
     if location.location:
@@ -111,9 +136,9 @@ def place_text(ctx: Ctx, location, *, description_max: int = PLACE_DESCRIPTION_M
             start = visit.start_date.date() if visit.start_date else None
             end = visit.end_date.date() if visit.end_date else None
             if start and end and end != start:
-                out.append(P(f'Visited {format_short_date(start)} – {format_short_date(end)}', s['ItemMeta']))
+                out.append(P(f'到访 {format_day(start)} – {format_day(end)}', s['ItemMeta']))
             elif start:
-                out.append(P(f'Visited {format_short_date(start)}', s['ItemMeta']))
+                out.append(P(f'到访 {format_day(start)}', s['ItemMeta']))
     out.extend(body_paragraphs(location.description, s['ItemBody'], max_length=description_max))
     price = format_money(location.price)
     extras = _extras(ctx, location.rating, price, location.link)
@@ -122,7 +147,7 @@ def place_text(ctx: Ctx, location, *, description_max: int = PLACE_DESCRIPTION_M
     if location.tags:
         out.append(P('  '.join(f'#{tag}' for tag in location.tags), s['ItemMeta']))
     for trail in location.trails.all():
-        out.append(Paragraph('Trail: ' + (link(trail.link, trail.name) if trail.link else pdf_markup(trail.name)), s['ItemMeta']))
+        out.append(Paragraph('步道：' + (link(trail.link, trail.name) if trail.link else pdf_markup(trail.name)), s['ItemMeta']))
     return out
 
 
@@ -131,7 +156,7 @@ def transport_text(ctx: Ctx, transport) -> List:
     out: List = []
     start = transport.start_code or ''
     end = transport.end_code or ''
-    kind = (transport.type or 'other').replace('_', ' ').title()
+    kind = TRANSPORT_KINDS.get(transport.type or 'other', (transport.type or '其他').replace('_', ' ').title())
     title = transport.name or kind
     out.append(P(title, s['ItemTitle']))
     sub = kind + (f' · {transport.flight_number}' if transport.flight_number else '')
@@ -152,11 +177,11 @@ def transport_text(ctx: Ctx, transport) -> List:
         ]))
         out.append(route)
     elif origin or destination:
-        out.append(P(f'{origin or "—"} to {destination or "—"}', s['ItemBody']))
+        out.append(P(f'{origin or "—"} → {destination or "—"}', s['ItemBody']))
     if transport.date:
-        out.append(P('Departs ' + format_datetime(transport.date, transport.start_timezone), s['ItemMeta']))
+        out.append(P('出发 ' + format_datetime(transport.date, transport.start_timezone), s['ItemMeta']))
     if transport.end_date:
-        out.append(P('Arrives ' + format_datetime(transport.end_date, transport.end_timezone), s['ItemMeta']))
+        out.append(P('到达 ' + format_datetime(transport.end_date, transport.end_timezone), s['ItemMeta']))
     out.extend(body_paragraphs(transport.description, s['ItemBody']))
     price = format_money(transport.price, transport.price_currency)
     extras = _extras(ctx, transport.rating, price, transport.link)
@@ -167,8 +192,8 @@ def transport_text(ctx: Ctx, transport) -> List:
 
 def lodging_text(ctx: Ctx, lodging) -> List:
     s = ctx.styles
-    out: List = [P(lodging.name or 'Stay', s['ItemTitle'])]
-    kind = (lodging.type or '').replace('_', ' ').title()
+    out: List = [P(lodging.name or '住宿', s['ItemTitle'])]
+    kind = LODGING_KINDS.get(lodging.type or '', (lodging.type or '').replace('_', ' ').title())
     if kind:
         out.append(P(kind, s['ItemMeta']))
     if lodging.location:
@@ -183,11 +208,11 @@ def lodging_text(ctx: Ctx, lodging) -> List:
         if lodging.check_in and lodging.check_out:
             count = (lodging.check_out.date() - lodging.check_in.date()).days
             if count > 0:
-                nights = f' · {count} night{"s" if count != 1 else ""}'
-        out.append(P(f'Check-in {check_in}', s['ItemMeta']))
-        out.append(P(f'Check-out {check_out}{nights}', s['ItemMeta']))
+                nights = f' · 共 {count} 晚'
+        out.append(P(f'入住 {check_in}', s['ItemMeta']))
+        out.append(P(f'退房 {check_out}{nights}', s['ItemMeta']))
     if lodging.reservation_number:
-        out.append(Paragraph(f'<b>Confirmation {pdf_markup(lodging.reservation_number)}</b>', s['ItemMeta']))
+        out.append(Paragraph(f'<b>确认号 {pdf_markup(lodging.reservation_number)}</b>', s['ItemMeta']))
     out.extend(body_paragraphs(lodging.description, s['ItemBody'], max_length=PLACE_DESCRIPTION_MAX))
     price = format_money(lodging.price, lodging.price_currency)
     extras = _extras(ctx, lodging.rating, price, lodging.link)
@@ -198,9 +223,9 @@ def lodging_text(ctx: Ctx, lodging) -> List:
 
 def note_text(ctx: Ctx, note) -> List:
     s = ctx.styles
-    out: List = [P(note.name or 'Note', s['ItemTitle'])]
+    out: List = [P(note.name or '笔记', s['ItemTitle'])]
     if note.date:
-        out.append(P(format_short_date(note.date), s['ItemMeta']))
+        out.append(P(format_day(note.date), s['ItemMeta']))
     out.extend(body_paragraphs(note.content, s['ItemBody'], max_length=NOTE_PDF_MAX_LENGTH))
     for url in note.links or []:
         if url:
@@ -210,9 +235,9 @@ def note_text(ctx: Ctx, note) -> List:
 
 def checklist_text(ctx: Ctx, checklist) -> List:
     s = ctx.styles
-    out: List = [P(checklist.name or 'Checklist', s['ItemTitle'])]
+    out: List = [P(checklist.name or '清单', s['ItemTitle'])]
     if checklist.date:
-        out.append(P(format_short_date(checklist.date), s['ItemMeta']))
+        out.append(P(format_day(checklist.date), s['ItemMeta']))
     for item in checklist.checklistitem_set.all():
         # One table per item, so a long checklist can run over a page.
         row = Table([[Checkbox(10, item.is_checked), P(item.name or '', s['ItemBody'])]], colWidths=[18, None])
@@ -283,7 +308,7 @@ def entry_table(
     s = ctx.styles
     color = TYPE_COLORS.get(model, '#64748b')
     label = TYPE_LABELS.get(model, model.title()).upper()
-    kicker = f'<font color="{color}">{label}</font>' + ('  ·  OPTIONAL' if optional else '')
+    kicker = f'<font color="{color}">{label}</font>' + ('  ·  可选' if optional else '')
     # With no number or time the card runs the full width of the page.
     gutter = number is not None or bool(time_text)
     time_w, marker_w = (TIME_COL, MARKER_COL) if gutter else (0.01, 0.01)
@@ -339,12 +364,12 @@ def entry_time(model: str, obj: Any, item=None) -> Tuple[str, str]:
             start = clock(obj.date.time())
         if not end and obj.end_date and (obj.end_date.hour or obj.end_date.minute):
             end = clock(obj.end_date.time())
-        return start, (f'arrives {end}' if end else '')
+        return start, (f'到达 {end}' if end else '')
     if model == 'lodging':
         if not start and obj.check_in and (obj.check_in.hour or obj.check_in.minute):
             start = clock(obj.check_in.time())
-        return start, 'check-in' if start else ''
-    return start, (f'until {end}' if end else '')
+        return start, '入住' if start else ''
+    return start, (f'至 {end}' if end else '')
 
 
 # --- pieces of a page ---------------------------------------------------------------------------
@@ -362,7 +387,7 @@ def day_band(ctx: Ctx, number: int, color: str, kicker: str, title: str, descrip
         rows.append([Paragraph(pdf_markup(description), s['DayDesc'])])
     if overnight:
         names = ', '.join(pdf_markup(item.name) for item in overnight)
-        rows.append([Paragraph(f'<b>Staying at</b> {names}', s['DayDesc'])])
+        rows.append([Paragraph(f'<b>当晚住宿</b> {names}', s['DayDesc'])])
     band = Table(rows, colWidths=[ctx.width])
     band.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), hex_color(color)),

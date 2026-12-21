@@ -15,9 +15,9 @@ from django.db.models import Prefetch
 from PIL import Image as PILImage
 from PIL import ImageDraw, ImageFont
 
-from core.formatting import format_short_date
 from adventures.models import Collection, Location, Visit
 from .pdf import get_collection_for_pdf
+from .pdf.fonts import candidate_paths
 
 ASPECTS: dict[str, Tuple[int, int]] = {
     'square': (1080, 1080),
@@ -30,20 +30,10 @@ COLOR_MUTED = (100, 116, 139)
 COLOR_LIGHT = (248, 250, 252)
 COLOR_WHITE = (255, 255, 255)
 COLOR_DARK = (15, 23, 42)
+# The brand sits on the dark foot of the card; the body teal disappears there.
+COLOR_BRAND = (94, 234, 212)
 
-_BUNDLED_DIR = Path(__file__).resolve().parents[2] / 'pdf_assets' / 'fonts'
-_FONT_CANDIDATES = [
-    _BUNDLED_DIR / 'NotoSans-Regular.ttf',
-    Path('/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf'),
-    Path('/usr/share/fonts/opentype/noto/NotoSans-Regular.ttf'),
-    Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
-]
-_BOLD_CANDIDATES = [
-    _BUNDLED_DIR / 'NotoSans-Bold.ttf',
-    Path('/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf'),
-    Path('/usr/share/fonts/opentype/noto/NotoSans-Bold.ttf'),
-    Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'),
-]
+BRAND = '旅迹'
 
 
 def valid_aspect(aspect: str) -> bool:
@@ -56,18 +46,14 @@ def aspect_dimensions(aspect: str) -> Tuple[int, int]:
     return ASPECTS[aspect]
 
 
-@lru_cache(maxsize=1)
-def _body_font_path() -> Optional[Path]:
-    return next((p for p in _FONT_CANDIDATES if p.is_file()), None)
-
-
-@lru_cache(maxsize=1)
-def _bold_font_path() -> Optional[Path]:
-    return next((p for p in _BOLD_CANDIDATES if p.is_file()), None)
+@lru_cache(maxsize=2)
+def _font_path(bold: bool) -> Optional[Path]:
+    """The same faces the PDF uses, Chinese-capable ones first."""
+    return next((p for p in candidate_paths(bold) if p.is_file()), None)
 
 
 def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    path = (_bold_font_path() if bold else _body_font_path())
+    path = _font_path(bold)
     if path:
         try:
             return ImageFont.truetype(str(path), size)
@@ -77,16 +63,20 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
 
 
 def _format_date_range(start: Optional[date], end: Optional[date]) -> str:
+    """``2026年12月31日 – 2027年1月3日``"""
+    def cn(value: date) -> str:
+        return f'{value.year}年{value.month}月{value.day}日'
+
     if start and end:
         if start == end:
-            return format_short_date(start)
+            return cn(start)
         if start.year == end.year:
-            return f'{start.strftime("%b %d")} – {end.strftime("%b %d, %Y")}'
-        return f'{format_short_date(start)} – {format_short_date(end)}'
+            return f'{cn(start)} – {end.month}月{end.day}日'
+        return f'{cn(start)} – {cn(end)}'
     if start:
-        return f'From {format_short_date(start)}'
+        return f'{cn(start)} 起'
     if end:
-        return f'Until {format_short_date(end)}'
+        return f'至 {cn(end)} 止'
     return ''
 
 
@@ -221,14 +211,15 @@ def _draw_footer(
     draw = ImageDraw.Draw(canvas)
     brand_font = _load_font(28, bold=True)
     user_font = _load_font(22)
-    footer_y = height - padding - qr_size
+    footer_y = height - padding - (qr_size or 64)
 
-    draw.text((padding, footer_y + 8), 'AdventureLog', font=brand_font, fill=COLOR_PRIMARY)
+    draw.text((padding, footer_y + 8), BRAND, font=brand_font, fill=COLOR_BRAND)
     if username:
         draw.text((padding, footer_y + 40), f'@{username}', font=user_font, fill=COLOR_WHITE)
 
-    qr = _make_qr(public_url, qr_size)
-    canvas.paste(qr, (width - padding - qr_size, footer_y))
+    if qr_size:
+        qr = _make_qr(public_url, qr_size)
+        canvas.paste(qr, (width - padding - qr_size, footer_y))
 
 
 def _compose_card(
@@ -242,6 +233,7 @@ def _compose_card(
     username: str,
     public_url: str,
     highlights: Optional[list[str]] = None,
+    include_qr: bool = True,
 ) -> bytes:
     padding = max(48, width // 22)
     if hero:
@@ -263,9 +255,10 @@ def _compose_card(
     highlight_font = _load_font(highlight_size)
 
     content_width = width - 2 * padding
-    # Large enough to scan from a phone screen; scales with card size
-    qr_size = max(120, min(160, width // 7))
-    text_bottom = height - padding - qr_size - 16
+    # Large enough to scan from a phone screen; scales with card size. A card without a QR
+    # code only has to clear the brand line.
+    qr_size = max(120, min(160, width // 7)) if include_qr else 0
+    text_bottom = height - padding - (qr_size or 64) - 16
 
     lines: list[tuple[str, ImageFont.ImageFont, Tuple[int, int, int]]] = []
     y = text_bottom
@@ -329,7 +322,9 @@ def _location_visit_range(location: Location) -> str:
     return _format_date_range(start, end)
 
 
-def build_location_share_image(location: Location, aspect: str, public_url: str) -> bytes:
+def build_location_share_image(
+    location: Location, aspect: str, public_url: str, include_qr: bool = True
+) -> bytes:
     width, height = aspect_dimensions(aspect)
     hero = _location_hero_image(location)
     place = _location_place_name(location)
@@ -356,18 +351,20 @@ def build_location_share_image(location: Location, aspect: str, public_url: str)
         stats=stats,
         username=username,
         public_url=public_url,
+        include_qr=include_qr,
     )
 
 
-def build_collection_share_image(collection: Collection, aspect: str, public_url: str) -> bytes:
+def build_collection_share_image(
+    collection: Collection, aspect: str, public_url: str, include_qr: bool = True
+) -> bytes:
     width, height = aspect_dimensions(aspect)
     hero = _collection_hero_image(collection)
     date_range = _format_date_range(collection.start_date, collection.end_date)
     loc_count = collection.locations.count()
-    loc_label = 'location' if loc_count == 1 else 'locations'
 
     subtitle = date_range
-    stats = f'{loc_count} {loc_label}' if loc_count else ''
+    stats = f'{loc_count} 个地点' if loc_count else ''
 
     top_locations = list(collection.locations.all()[:3])
     highlights = [loc.name for loc in top_locations]
@@ -384,17 +381,31 @@ def build_collection_share_image(collection: Collection, aspect: str, public_url
         username=username,
         public_url=public_url,
         highlights=highlights if highlights else None,
+        include_qr=include_qr,
     )
 
 
 def build_share_image(
-    obj: Union[Collection, Location], aspect: str, public_url: str
+    obj: Union[Collection, Location], aspect: str, public_url: str, include_qr: bool = True
 ) -> bytes:
     if isinstance(obj, Collection):
-        return build_collection_share_image(obj, aspect, public_url)
+        return build_collection_share_image(obj, aspect, public_url, include_qr)
     if isinstance(obj, Location):
-        return build_location_share_image(obj, aspect, public_url)
+        return build_location_share_image(obj, aspect, public_url, include_qr)
     raise TypeError(f'Unsupported object type: {type(obj)}')
+
+
+def wants_qr(obj: Union[Collection, Location], asked) -> bool:
+    """
+    Whether the card carries a link QR code.
+
+    ``asked`` is the caller's `qr` query value (None when it was not sent). A link to a private
+    trip or place answers 404 for whoever scans it, so by default only public records get a
+    code; the owner can still ask for one with ``qr=1``.
+    """
+    if asked is None:
+        return bool(getattr(obj, 'is_public', False))
+    return str(asked).lower() in ('1', 'true', 'yes')
 
 
 def share_image_filename(obj: Union[Collection, Location], aspect: str) -> str:

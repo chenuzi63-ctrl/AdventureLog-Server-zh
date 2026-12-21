@@ -10,6 +10,7 @@ from reportlab.platypus import KeepTogether, NextPageTemplate, PageBreak, Paragr
 from adventures.models import Collection
 
 from .components import (
+    TRANSPORT_KINDS,
     category_text,
     day_band,
     entry_table,
@@ -36,7 +37,7 @@ from .layout import HERO_HEIGHT, Anchor, Ctx, EndMarker, cover_date_line, render
 from .maps import MapLeg, MapPoint, MapRenderer
 from .media import MediaCache
 from .options import PdfOptions
-from .text import body_paragraphs, format_datetime, format_money
+from .text import WEEKDAYS, body_paragraphs, format_date, format_datetime, format_money
 from .theme import build_styles, day_color
 from .writein import RuledLines
 
@@ -71,7 +72,7 @@ def map_data(entries: List[Tuple[str, Any, str, str]], transport: str = 'auto') 
     for model, obj, label, color in entries:
         coords = _pins(model, obj)
         for index, latlon in enumerate(coords):
-            points.append(MapPoint(latlon[0], latlon[1], label, color))
+            points.append(MapPoint(latlon[0], latlon[1], label, color, name=getattr(obj, 'name', '') or ''))
             if previous and previous != latlon:
                 dashed = model == 'transportation' and index == 1
                 legs.append(MapLeg(previous, latlon, dashed=dashed))
@@ -124,9 +125,9 @@ def build_trip_book(collection: Collection, options: PdfOptions, story: bool = F
 
     return render_book(
         options,
-        title=collection.name or 'Trip',
-        kind_label='Trip Book',
-        footer_text=collection.name or 'Trip',
+        title=collection.name or '行程',
+        kind_label='行程手册',
+        footer_text=collection.name or '行程',
         hero=hero,
         make_story=make_story,
     )
@@ -139,8 +140,8 @@ def _cover(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
     c, s = ctx.collection, ctx.styles
     out: List = []
     countries = _countries(c)
-    out.append(Paragraph(pdf_markup(' · '.join(countries).upper() if countries else 'TRIP'), s['CoverKicker']))
-    out.append(Paragraph(pdf_markup(c.name or 'Trip'), s['CoverTitle']))
+    out.append(Paragraph(pdf_markup(' · '.join(countries).upper() if countries else '行程'), s['CoverKicker']))
+    out.append(Paragraph(pdf_markup(c.name or '行程'), s['CoverTitle']))
     out.append(Spacer(1, 8))
 
     days = trip_day_count(c.start_date, c.end_date) or (len(day_groups) or None)
@@ -149,15 +150,15 @@ def _cover(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
     if date_line:
         out.append(Paragraph(pdf_markup(date_line), s['CoverDates']))
     elif days:
-        out.append(Paragraph(f'{days} day{"s" if days != 1 else ""}', s['CoverDates']))
+        out.append(Paragraph(f'{days} 天', s['CoverDates']))
     out.append(Spacer(1, 12))
 
     stats = stat_strip(ctx, [
-        (str(days) if days else '', 'Days'),
-        (str(nights) if nights is not None and date_line else '', 'Nights'),
-        (str(c.locations.count()) if c.locations.count() else '', 'Places'),
-        (str(len(c.lodging_set.all())) if c.lodging_set.all() else '', 'Stays'),
-        (str(len(c.transportation_set.all())) if c.transportation_set.all() else '', 'Transport'),
+        (str(days) if days else '', '天数'),
+        (str(nights) if nights is not None and date_line else '', '晚数'),
+        (str(c.locations.count()) if c.locations.count() else '', '地点'),
+        (str(len(c.lodging_set.all())) if c.lodging_set.all() else '', '住宿'),
+        (str(len(c.transportation_set.all())) if c.transportation_set.all() else '', '交通'),
     ])
     if stats:
         out.append(stats)
@@ -167,7 +168,7 @@ def _cover(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
         people = travelers(c)
         if len(people) > 1:
             out.append(Spacer(1, 6))
-            out.append(Paragraph('<b>Travelers</b>  ' + pdf_markup(', '.join(people)), s['CoverBody']))
+            out.append(Paragraph('<b>同行者</b>  ' + pdf_markup(', '.join(people)), s['CoverBody']))
     out.append(NextPageTemplate('body'))
     out.append(PageBreak())
     return out
@@ -179,19 +180,19 @@ def _cover(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
 def _day_label(day: Dict[str, Any], number: int) -> Tuple[str, str]:
     """(kicker, title) of a day's header."""
     d = day['date']
-    kicker = f'DAY {number}'
+    kicker = f'第 {number} 天'
     if d:
-        kicker += f'  ·  {d:%A}, {d:%b} {d.day}'.upper()
+        kicker += f'  ·  {d.month}月{d.day}日 周{WEEKDAYS[d.weekday()]}'
     if day['day_name']:
         return kicker, day['day_name']
     if d:
-        return f'DAY {number}', f'{d:%A, %B} {d.day}'
-    return kicker, f'Day {number}'
+        return f'第 {number} 天', format_date(d)
+    return kicker, f'第 {number} 天'
 
 
 def _overview(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
     s = ctx.styles
-    out: List = [Anchor('overview', 'Overview'), Paragraph('Overview', s['PageTitle']), Spacer(1, 6)]
+    out: List = [Anchor('overview', '行程概览'), Paragraph('行程概览', s['PageTitle']), Spacer(1, 6)]
 
     entries = []
     for number, day in enumerate(day_groups, start=1):
@@ -207,7 +208,7 @@ def _overview(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
     if picture:
         out.append(picture)
         out.append(Spacer(1, 6))
-        key = legend(ctx, [(str(n), day_color(n - 1), f'Day {n}') for n in range(1, len(day_groups) + 1)][:12], per_row=6)
+        key = legend(ctx, [(str(n), day_color(n - 1), f'第 {n} 天') for n in range(1, len(day_groups) + 1)][:12], per_row=6)
         if key and day_groups:
             out.append(key)
         out.append(Spacer(1, 10))
@@ -216,20 +217,20 @@ def _overview(ctx: Ctx, day_groups: List[Dict[str, Any]]) -> List:
         rows = []
         for number, day in enumerate(day_groups, start=1):
             d = day['date']
-            date_text = f'{d:%a}, {d:%b} {d.day}' if d else ''
+            date_text = f'{d.month}月{d.day}日 周{WEEKDAYS[d.weekday()]}' if d else ''
             names = [pdf_markup(e['object'].name) for e in day['items'] if getattr(e['object'], 'name', None)]
             plan = f'<b>{pdf_markup(day["day_name"])}</b>  ' if day['day_name'] else ''
-            plan += ' · '.join(names[:4]) + (f' · +{len(names) - 4} more' if len(names) > 4 else '')
-            page = f'<link href="#day-{number}" color="#0f766e">p. {ctx.page_of(f"day-{number}")}</link>'
+            plan += ' · '.join(names[:4]) + (f' · 另有 {len(names) - 4} 项' if len(names) > 4 else '')
+            page = f'<link href="#day-{number}" color="#0f766e">第 {ctx.page_of(f"day-{number}")} 页</link>'
             rows.append([
-                Paragraph(f'<b>Day {number}</b>', s['TableCellBold']),
+                Paragraph(f'<b>第 {number} 天</b>', s['TableCellBold']),
                 date_text,
-                Paragraph(plan or '<font color="#94a3b8">Nothing planned yet</font>', s['TableCell']),
+                Paragraph(plan or '<font color="#94a3b8">暂无安排</font>', s['TableCell']),
                 Paragraph(page, s['TableCellRight']),
             ])
-        out.append(grid_table(ctx, ['Day', 'Date', 'Plan', 'Page'], rows, [9, 14, 52, 7]))
+        out.append(grid_table(ctx, ['天数', '日期', '安排', '页码'], rows, [9, 14, 52, 7]))
     else:
-        out.append(Paragraph('Nothing is scheduled on a day yet. Everything in the trip is listed at the end of this book.', s['Hint']))
+        out.append(Paragraph('还没有任何一天排了日程，行程里的全部内容都列在本手册末尾。', s['Hint']))
     out.append(PageBreak())
     return out
 
@@ -245,26 +246,26 @@ def _essentials(ctx: Ctx) -> List:
     if not (transport or stays or costs):
         return []
 
-    out: List = [Anchor('essentials', 'Essentials'), Paragraph('Essentials', s['PageTitle']),
-                 Paragraph('Bookings and costs in one place.', s['Hint'])]
+    out: List = [Anchor('essentials', '行前必备'), Paragraph('行前必备', s['PageTitle']),
+                 Paragraph('预订与花费集中在一处。', s['Hint'])]
 
     if transport:
-        out.extend(section_heading(ctx, 'Getting there'))
+        out.extend(section_heading(ctx, '交通'))
         rows = []
         for t in transport:
-            codes = ' to '.join(x for x in (t.start_code, t.end_code) if x)
-            places = ' to '.join(x for x in (t.from_location, t.to_location) if x)
+            codes = ' → '.join(x for x in (t.start_code, t.end_code) if x)
+            places = ' → '.join(x for x in (t.from_location, t.to_location) if x)
             route = f'<b>{pdf_markup(codes)}</b><br/>{pdf_markup(places)}' if codes else pdf_markup(places or t.name or '')
             when = pdf_markup(format_datetime(t.date, t.start_timezone))
             if t.end_date:
-                when += '<br/>' + pdf_markup('Arrives ' + format_datetime(t.end_date, t.end_timezone))
-            kind = (t.type or '').replace('_', ' ').title()
+                when += '<br/>' + pdf_markup('到达 ' + format_datetime(t.end_date, t.end_timezone))
+            kind = TRANSPORT_KINDS.get(t.type or 'other', (t.type or '').replace('_', ' ').title())
             details = pdf_markup(' · '.join(x for x in (t.name, kind, t.flight_number) if x))
             rows.append([Paragraph(when, s['TableCell']), Paragraph(route, s['TableCell']), Paragraph(details, s['TableCell'])])
-        out.append(grid_table(ctx, ['When', 'Route', 'Details'], rows, [24, 40, 36]))
+        out.append(grid_table(ctx, ['时间', '路线', '详情'], rows, [24, 40, 36]))
 
     if stays:
-        out.extend(section_heading(ctx, 'Where you are staying'))
+        out.extend(section_heading(ctx, '住宿'))
         rows = []
         for stay in stays:
             name = f'<b>{pdf_markup(stay.name)}</b>'
@@ -275,16 +276,16 @@ def _essentials(ctx: Ctx) -> List:
                 Paragraph(pdf_markup(stay.location or ''), s['TableCell']),
                 Paragraph(f'<b>{pdf_markup(stay.reservation_number)}</b>' if stay.reservation_number else '', s['TableCell']),
             ])
-        out.append(grid_table(ctx, ['Stay', 'Check-in', 'Check-out', 'Address', 'Confirmation'], rows, [20, 20, 20, 22, 18]))
+        out.append(grid_table(ctx, ['住宿', '入住', '退房', '地址', '确认号'], rows, [20, 20, 20, 22, 18]))
 
     if costs:
-        out.extend(section_heading(ctx, 'What it costs'))
+        out.extend(section_heading(ctx, '花费'))
         for bucket in costs:
-            rows = [[line['label'], Paragraph(f'{line["count"]} item{"s" if line["count"] != 1 else ""}', s['TableCellRight']),
+            rows = [[line['label'], Paragraph(f'{line["count"]} 项', s['TableCellRight']),
                      Paragraph(pdf_markup(format_money(line['total'], bucket['currency'])), s['TableCellRight'])] for line in bucket['lines']]
-            rows.append([Paragraph('<b>Total</b>', s['TableCell']), '',
+            rows.append([Paragraph('<b>合计</b>', s['TableCell']), '',
                          Paragraph(f'<b>{pdf_markup(format_money(bucket["total"], bucket["currency"]))}</b>', s['TableCellRight'])])
-            out.append(KeepTogether([grid_table(ctx, ['Spent on', '', bucket['currency']], rows, [50, 20, 30]), Spacer(1, 8)]))
+            out.append(KeepTogether([grid_table(ctx, ['花费项', '', bucket['currency']], rows, [50, 20, 30]), Spacer(1, 8)]))
     out.append(PageBreak())
     return out
 
@@ -298,7 +299,7 @@ def _days(ctx: Ctx, day_groups: List[Dict[str, Any]], numbering: Dict[str, List[
     for number, day in enumerate(day_groups, start=1):
         color = day_color(number - 1)
         kicker, title = _day_label(day, number)
-        out.append(Anchor(f'day-{number}', f'Day {number}' + (f' – {day["day_name"]}' if day['day_name'] else '')))
+        out.append(Anchor(f'day-{number}', f'第 {number} 天' + (f' – {day["day_name"]}' if day['day_name'] else '')))
         out.append(day_band(ctx, number, color, kicker, title, day['day_description'], day['overnight_lodging']))
         out.append(Spacer(1, 10))
 
@@ -310,7 +311,7 @@ def _days(ctx: Ctx, day_groups: List[Dict[str, Any]], numbering: Dict[str, List[
             out.append(Spacer(1, 12))
 
         if not day['items']:
-            out.append(Paragraph('Nothing planned for this day.', s['Hint']))
+            out.append(Paragraph('当天暂无安排。', s['Hint']))
             out.append(Spacer(1, 8))
         for index, entry in enumerate(day['items'], start=1):
             model, obj, item = entry['type'], entry['object'], entry.get('item')
@@ -321,7 +322,7 @@ def _days(ctx: Ctx, day_groups: List[Dict[str, Any]], numbering: Dict[str, List[
                                    optional=bool(getattr(item, 'is_optional', False))))
         if ctx.options.journal:
             out.append(Spacer(1, 6))
-            out.append(RuledLines(ctx.width, label='Notes from the day', spacing=22, min_height=90, max_height=320))
+            out.append(RuledLines(ctx.width, label='当日笔记', spacing=22, min_height=90, max_height=320))
         out.append(PageBreak())
     return out
 
@@ -348,7 +349,7 @@ def _extras(ctx: Ctx, day_groups, global_items, lookups, has_plan: bool) -> List
             model, obj = resolve_item(item, lookups)
             if obj is not None:
                 wide.append((model, obj))
-        out.extend(_list_section(ctx, 'trip-wide', 'Trip-wide', 'Applies to the whole trip, not one day.', wide))
+        out.extend(_list_section(ctx, 'trip-wide', '全程通用', '适用于整个行程，不属于某一天。', wide))
 
         if is_day_plan(c):
             ideas = []
@@ -356,14 +357,14 @@ def _extras(ctx: Ctx, day_groups, global_items, lookups, has_plan: bool) -> List
                 model, obj = resolve_item(item, lookups)
                 if obj is not None:
                     ideas.append((model, obj))
-            out.extend(_list_section(ctx, 'ideas', 'Ideas', 'Not planned yet, but worth considering.', ideas))
+            out.extend(_list_section(ctx, 'ideas', '备选灵感', '尚未排入日程，但值得考虑。', ideas))
 
     scheduled = placed_item_keys(c)
     rest = []
     for model, items in (('location', c.locations.all()), ('transportation', c.transportation_set.all()),
                          ('lodging', c.lodging_set.all()), ('note', c.note_set.all()), ('checklist', c.checklist_set.all())):
         rest.extend((model, obj) for obj in items if (model, str(obj.id)) not in scheduled)
-    title, hint = ('Also in this trip', 'Saved with the trip but not on a day.') if has_plan else ('In this trip', 'Everything saved with the trip.')
+    title, hint = ('行程中的其他条目', '已保存在行程中，但未排入某一天。') if has_plan else ('行程内容', '行程中保存的全部内容。')
     out.extend(_list_section(ctx, 'unscheduled', title, hint, rest))
     return out
 
@@ -379,15 +380,15 @@ def _place_index(ctx: Ctx, numbering: Dict[str, List[int]]) -> List:
     rows = []
     for loc in locations:
         days = numbering.get(str(loc.id), [])
-        day_links = ', '.join(f'<link href="#day-{n}" color="#0f766e">Day {n} (p. {ctx.page_of(f"day-{n}")})</link>' for n in sorted(set(days)))
+        day_links = ', '.join(f'<link href="#day-{n}" color="#0f766e">第 {n} 天（第 {ctx.page_of(f"day-{n}")} 页）</link>' for n in sorted(set(days)))
         where = ' · '.join(x for x in (category_text(loc), geo_text(loc)) if x)
         rows.append([
             Paragraph(f'<b>{pdf_markup(loc.name)}</b>', s['TableCell']),
             Paragraph(pdf_markup(where), s['TableCell']),
-            Paragraph(day_links or '<font color="#94a3b8">not on a day</font>', s['TableCell']),
+            Paragraph(day_links or '<font color="#94a3b8">未排入日程</font>', s['TableCell']),
         ])
-    return [Anchor('index', 'Place index'), Paragraph('Place index', s['PageTitle']), Spacer(1, 6),
-            grid_table(ctx, ['Place', 'Where', 'When'], rows, [34, 34, 32]), PageBreak()]
+    return [Anchor('index', '地点索引'), Paragraph('地点索引', s['PageTitle']), Spacer(1, 6),
+            grid_table(ctx, ['地点', '位置', '所在日程'], rows, [34, 34, 32]), PageBreak()]
 
 
 def _notes_pages(ctx: Ctx) -> List:
@@ -395,8 +396,8 @@ def _notes_pages(ctx: Ctx) -> List:
         return []
     out: List = []
     for page in range(2):
-        out.append(Anchor(f'notes-{page + 1}', 'Notes' if page == 0 else None))
-        out.append(RuledLines(ctx.width, label='Notes', spacing=24))
+        out.append(Anchor(f'notes-{page + 1}', '笔记' if page == 0 else None))
+        out.append(RuledLines(ctx.width, label='笔记', spacing=24))
         if page == 0:
             out.append(PageBreak())
     return out

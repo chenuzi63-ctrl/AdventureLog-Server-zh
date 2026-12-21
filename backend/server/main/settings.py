@@ -444,14 +444,19 @@ EXTERNAL_API_CACHE_TIMEOUT = int(getenv('EXTERNAL_API_CACHE_TIMEOUT', str(60 * 6
 OSM_CACHE_TIMEOUT = int(getenv('OSM_CACHE_TIMEOUT', str(60 * 60 * 24)))
 
 # Map tiles drawn into exported PDFs (trip books and field guides). The server fetches them while it
-# makes the file; if they cannot be fetched the maps are drawn without a basemap. Set
-# PDF_MAP_TILES=false to never contact the tile server. The URL takes {z}, {x} and {y}; an "@2x"
-# in it is read as retina tiles. The default is the OpenStreetMap tile server, whose usage policy
-# (https://operations.osmfoundation.org/policies/tiles/) is for light use; point this at your own
-# or a paid tile server if you export many large trips.
+# makes the file; if they cannot be fetched the maps are drawn as a route sketch (numbered stops
+# joined by lines, each named) instead of a basemap. Set PDF_MAP_TILES=false to never contact the
+# tile server. The URL takes {z}, {x} and {y}; an "@2x" in it is read as retina tiles.
+# The default is 高德's public web tiles, which are reachable from mainland China (OpenStreetMap's
+# are not, and used to leave an empty grey lattice on the page). 高德 draws in GCJ-02, so the
+# exporter shifts the pins to match. Point this at your own or a paid tile server if you export
+# many large trips.
 PDF_MAP_TILES = getenv('PDF_MAP_TILES', 'true').lower() == 'true'
-PDF_MAP_TILE_URL = getenv('PDF_MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png')
-PDF_MAP_ATTRIBUTION = getenv('PDF_MAP_ATTRIBUTION', '© OpenStreetMap contributors')
+PDF_MAP_TILE_URL = getenv(
+    'PDF_MAP_TILE_URL',
+    'https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+)
+PDF_MAP_ATTRIBUTION = getenv('PDF_MAP_ATTRIBUTION', '© 高德地图')
 
 FORCE_SOCIALACCOUNT_LOGIN = getenv('FORCE_SOCIALACCOUNT_LOGIN', 'false').lower() == 'true' # When true, only social login is allowed (no password login) and the login page will show only social providers or redirect directly to the first provider if only one is configured.
 

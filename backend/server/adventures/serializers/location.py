@@ -501,6 +501,11 @@ class CollectionLinkResultSerializer(serializers.Serializer):
 
 class ShareImageQuerySerializer(serializers.Serializer):
     download = serializers.BooleanField(default=False, help_text='Send as an attachment instead of inline.')
+    qr = serializers.BooleanField(
+        required=False, allow_null=True, default=None,
+        help_text='Draw the link QR code. Defaults to on for a public place and off for a private one, '
+                  'whose link would not open for whoever scans it.',
+    )
 
 
 class SunTimesQuerySerializer(serializers.Serializer):

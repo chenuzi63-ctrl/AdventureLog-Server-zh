@@ -1749,7 +1749,8 @@ export interface paths {
         /**
          * Get a share card
          * @description A branded PNG for social media with the cover photo, name, dates and a link. Public
-         *     collections can be fetched without signing in.
+         *     collections can be fetched without signing in. A private collection gets no QR code
+         *     unless `qr=1` is sent: its link would answer 404 for whoever scanned it.
          */
         get: operations["collections_share_image"];
         put?: never;
@@ -15084,6 +15085,8 @@ export interface operations {
             query?: {
                 /** @description Send as an attachment instead of inline. */
                 download?: boolean;
+                /** @description Draw the link QR code. Defaults to on for a public collection and off for a private one, whose link would not open for whoever scans it. */
+                qr?: boolean;
             };
             header?: never;
             path: {
@@ -18429,6 +18432,8 @@ export interface operations {
             query?: {
                 /** @description Send as an attachment instead of inline. */
                 download?: boolean;
+                /** @description Draw the link QR code. Defaults to on for a public place and off for a private one, whose link would not open for whoever scans it. */
+                qr?: boolean | null;
             };
             header?: never;
             path: {

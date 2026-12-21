@@ -26,10 +26,9 @@ from .layout import HERO_HEIGHT, Anchor, Ctx, EndMarker, render_book
 from .maps import MapPoint, MapRenderer
 from .media import MediaCache
 from .options import PdfOptions
-from .text import body_paragraphs
+from .text import body_paragraphs, format_day
 from .theme import CATEGORY_COLORS, build_styles, hex_color
 from .writein import Checkbox, FillIn, FilledRating, Marker, ProgressBar, RatingCircles, RuledLines
-from core.formatting import format_short_date
 
 DESCRIPTION_MAX = 600
 SIDE_WIDTH = 104
@@ -50,12 +49,12 @@ def group_places(locations: List[Any]) -> List[Group]:
         buckets: Dict[str, List[Any]] = {}
         icons: Dict[str, str] = {}
         for loc in locations:
-            key = key_fn(loc) or 'Other'
+            key = key_fn(loc) or '其他'
             buckets.setdefault(key, []).append(loc)
             icons.setdefault(key, icon_fn(loc))
         if len(buckets) < 2:
             return None
-        ordered = sorted(buckets, key=lambda k: (k == 'Other', k.lower()))
+        ordered = sorted(buckets, key=lambda k: (k == '其他', k.lower()))
         return [Group(k, icons.get(k, ''), CATEGORY_COLORS[i % len(CATEGORY_COLORS)],
                       sorted(buckets[k], key=lambda l: (l.name or '').lower())) for i, k in enumerate(ordered)]
 
@@ -68,7 +67,7 @@ def group_places(locations: List[Any]) -> List[Group]:
     )
     if groups:
         return groups
-    return [Group('Places', '', CATEGORY_COLORS[0], sorted(locations, key=lambda l: (l.name or '').lower()))]
+    return [Group('地点', '', CATEGORY_COLORS[0], sorted(locations, key=lambda l: (l.name or '').lower()))]
 
 
 def build_field_guide(collection: Collection, options: PdfOptions, story: bool = False) -> bytes:
@@ -102,9 +101,9 @@ def build_field_guide(collection: Collection, options: PdfOptions, story: bool =
 
     return render_book(
         options,
-        title=collection.name or 'Folder',
-        kind_label='Field Guide',
-        footer_text=collection.name or 'Folder',
+        title=collection.name or '地点集',
+        kind_label='地点手册',
+        footer_text=collection.name or '地点集',
         hero=hero,
         make_story=make_story,
     )
@@ -122,22 +121,22 @@ def _cover(ctx: Ctx, groups: List[Group]) -> List:
         if loc.country and loc.country.name not in countries:
             countries.append(loc.country.name)
 
-    out: List = [Paragraph(pdf_markup(' · '.join(countries[:4]).upper() if countries else 'FOLDER'), s['CoverKicker']),
-                 Paragraph(pdf_markup(c.name or 'Folder'), s['CoverTitle']), Spacer(1, 10)]
+    out: List = [Paragraph(pdf_markup(' · '.join(countries[:4]).upper() if countries else '地点集'), s['CoverKicker']),
+                 Paragraph(pdf_markup(c.name or '地点集'), s['CoverTitle']), Spacer(1, 10)]
     if places:
-        line = f'{len(places)} place{"s" if len(places) != 1 else ""}'
+        line = f'{len(places)} 个地点'
         if ctx.show_visits:
-            line += f'  ·  {visited} visited'
+            line += f'  ·  已到访 {visited} 个'
         out.append(Paragraph(pdf_markup(line), s['CoverDates']))
         if ctx.show_visits:
             out.append(Spacer(1, 4))
             out.append(ProgressBar(ctx.width, visited / len(places)))
         out.append(Spacer(1, 14))
     stats = stat_strip(ctx, [
-        (str(len(places)) if places else '', 'Places'),
-        (str(visited) if places and ctx.show_visits else '', 'Visited'),
-        (str(len(groups)) if len(groups) > 1 else '', 'Groups'),
-        (str(len(c.note_set.all()) + len(c.checklist_set.all())) if (c.note_set.all() or c.checklist_set.all()) else '', 'Notes & lists'),
+        (str(len(places)) if places else '', '地点'),
+        (str(visited) if places and ctx.show_visits else '', '已到访'),
+        (str(len(groups)) if len(groups) > 1 else '', '分组'),
+        (str(len(c.note_set.all()) + len(c.checklist_set.all())) if (c.note_set.all() or c.checklist_set.all()) else '', '笔记与清单'),
     ])
     if stats:
         out.extend([stats, Spacer(1, 14)])
@@ -145,7 +144,7 @@ def _cover(ctx: Ctx, groups: List[Group]) -> List:
     if not ctx.story:
         people = travelers(c)
         if len(people) > 1:
-            out.extend([Spacer(1, 6), Paragraph('<b>Shared with</b>  ' + pdf_markup(', '.join(people[1:])), s['CoverBody'])])
+            out.extend([Spacer(1, 6), Paragraph('<b>共享给</b>  ' + pdf_markup(', '.join(people[1:])), s['CoverBody'])])
     out.extend([NextPageTemplate('body'), PageBreak()])
     return out
 
@@ -158,9 +157,9 @@ def _overview(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group
     places = [loc for g in groups for loc in g.places]
     if not places:
         return []
-    out: List = [Anchor('overview', 'Overview'), Paragraph('Overview', s['PageTitle'])]
+    out: List = [Anchor('overview', '总览'), Paragraph('总览', s['PageTitle'])]
     if ctx.options.journal:
-        out.append(Paragraph('Tick a place when you have been, write the date, and colour in how much you liked it.', s['Hint']))
+        out.append(Paragraph('到过就打勾，写上日期，再涂出你有多喜欢。', s['Hint']))
     out.append(Spacer(1, 6))
 
     points = []
@@ -168,7 +167,7 @@ def _overview(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group
         latlon = point_latlon(loc.coordinates)
         if latlon:
             number, group = numbers[str(loc.id)]
-            points.append(MapPoint(latlon[0], latlon[1], str(number), group.color))
+            points.append(MapPoint(latlon[0], latlon[1], str(number), group.color, name=loc.name or ''))
     picture = map_flowable(ctx, points, OVERVIEW_MAP_HEIGHT)
     if picture:
         out.append(picture)
@@ -179,12 +178,12 @@ def _overview(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group
                 out.append(key)
         out.append(Spacer(1, 10))
 
-    out.extend(section_heading(ctx, 'Checklist'))
+    out.extend(section_heading(ctx, '清单'))
     rows = []
     for loc in places:
         number, group = numbers[str(loc.id)]
         visited, _ = visit_info(loc)
-        page = f'<link href="#place-{loc.id}" color="#0f766e">p. {ctx.page_of(f"place-{loc.id}")}</link>'
+        page = f'<link href="#place-{loc.id}" color="#0f766e">第 {ctx.page_of(f"place-{loc.id}")} 页</link>'
         rows.append([
             Checkbox(10, checked=visited),
             Paragraph(f'<b>{number}</b>', s['TableCell']),
@@ -192,7 +191,7 @@ def _overview(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group
             Paragraph(pdf_markup(geo_text(loc) or loc.location or ''), s['TableCell']),
             Paragraph(page, s['TableCellRight']),
         ])
-    out.append(grid_table(ctx, ['', '#', 'Place', 'Where', 'Page'], rows, [5, 6, 42, 38, 9]))
+    out.append(grid_table(ctx, ['', '#', '地点', '位置', '页码'], rows, [5, 6, 42, 38, 9]))
     out.append(PageBreak())
     return out
 
@@ -203,17 +202,17 @@ def _overview(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group
 def _write_strip(ctx: Ctx, loc: Any, visited: bool, last_visit) -> Table:
     """"Visited on ____ Rating ○○○○○" and a few lines for notes."""
     s = ctx.styles
-    prefill = format_short_date(last_visit) if visited and last_visit else ''
+    prefill = format_day(last_visit) if visited and last_visit else ''
     rating = FilledRating(loc.rating, size=9, gap=4) if loc.rating is not None else RatingCircles(5, size=9, gap=4)
     inner_w = ctx.width - 34 - SIDE_WIDTH - 12
-    row = Table([[Paragraph('VISITED ON', s['WriteLabel']), FillIn(110, prefill), Paragraph('RATING', s['WriteLabel']), rating]],
+    row = Table([[Paragraph('到访日期', s['WriteLabel']), FillIn(110, prefill), Paragraph('评分', s['WriteLabel']), rating]],
                 colWidths=[56, 118, 42, None])
     row.setStyle(TableStyle([
         ('VALIGN', (0, 0), (-1, -1), 'BOTTOM'),
         ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 6),
         ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
     ]))
-    strip = Table([[row], [RuledLines(inner_w + SIDE_WIDTH + 12, count=3, spacing=19, label='Notes')]],
+    strip = Table([[row], [RuledLines(inner_w + SIDE_WIDTH + 12, count=3, spacing=19, label='笔记')]],
                   colWidths=[ctx.width - 34])
     strip.setStyle(TableStyle([
         ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
@@ -254,7 +253,7 @@ def _entries(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group]
             if index == 0:
                 title = f'{group.icon} {group.title}'.strip()
                 head = Table([[Paragraph(pdf_markup(title), s['GroupHeading']),
-                               Paragraph(f'{len(group.places)} place{"s" if len(group.places) != 1 else ""}', s['TableCellRight'])]],
+                               Paragraph(f'{len(group.places)} 个地点', s['TableCellRight'])]],
                              colWidths=[ctx.width * 0.75, ctx.width * 0.25])
                 head.setStyle(TableStyle([
                     ('VALIGN', (0, 0), (-1, -1), 'BOTTOM'),
@@ -262,7 +261,7 @@ def _entries(ctx: Ctx, groups: List[Group], numbers: Dict[str, Tuple[int, Group]
                     ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
                 ]))
-                lead = [Anchor(f'group-{group.title}', title, level=0) if len(groups) > 1 else Anchor('places', 'Places'), head, Spacer(1, 10)]
+                lead = [Anchor(f'group-{group.title}', title, level=0) if len(groups) > 1 else Anchor('places', '地点'), head, Spacer(1, 10)]
             number, _ = numbers[str(loc.id)]
             out.extend(_place_entry(ctx, loc, number, group, lead))
     return out
@@ -275,10 +274,10 @@ def _other_items(ctx: Ctx) -> List:
     c = ctx.collection
     out: List = []
     for key, title, model, items in (
-        ('notes', 'Notes', 'note', c.note_set.all()),
-        ('checklists', 'Checklists', 'checklist', c.checklist_set.all()),
-        ('transport', 'Transport', 'transportation', c.transportation_set.all()),
-        ('stays', 'Stays', 'lodging', c.lodging_set.all()),
+        ('notes', '笔记', 'note', c.note_set.all()),
+        ('checklists', '清单', 'checklist', c.checklist_set.all()),
+        ('transport', '交通', 'transportation', c.transportation_set.all()),
+        ('stays', '住宿', 'lodging', c.lodging_set.all()),
     ):
         items = list(items)
         if not items:
@@ -296,11 +295,11 @@ def _places_to_add(ctx: Ctx) -> List:
     if not ctx.options.journal:
         return []
     s = ctx.styles
-    out: List = [PageBreak(), Anchor('to-add', 'Places to add'), Paragraph('Places to add', s['PageTitle']),
-                 Paragraph('Room for the places you find along the way.', s['Hint']), Spacer(1, 10)]
+    out: List = [PageBreak(), Anchor('to-add', '待添加地点'), Paragraph('待添加地点', s['PageTitle']),
+                 Paragraph('留给路上新发现的地方。', s['Hint']), Spacer(1, 10)]
     half = (ctx.width - 40) * 0.5
     rows = [[Checkbox(11), FillIn(half, height=24), FillIn(half, height=24)] for _ in range(14)]
-    table = Table([[Paragraph('', s['TableHead']), Paragraph('PLACE', s['WriteLabel']), Paragraph('WHERE / NOTES', s['WriteLabel'])], *rows],
+    table = Table([[Paragraph('', s['TableHead']), Paragraph('地点', s['WriteLabel']), Paragraph('位置 / 备注', s['WriteLabel'])], *rows],
                   colWidths=[24, half + 8, half + 8])
     table.setStyle(TableStyle([
         ('VALIGN', (0, 0), (-1, -1), 'BOTTOM'),

@@ -22,26 +22,47 @@ EMOJI_FONT = 'AdventureLogEmoji'
 # adventures/pdf_assets/fonts (this file is adventures/services/exports/pdf/fonts.py)
 _BUNDLED_DIR = Path(__file__).resolve().parents[3] / 'pdf_assets' / 'fonts'
 
+# Chinese-capable faces come first: Noto Sans SC covers CJK and Latin, so Chinese names, dates
+# and headings print instead of empty boxes. ReportLab only reads TrueType outlines, so the
+# CFF/OTF Noto CJK packages (fonts-noto-cjk) cannot be used here; the candidates below are all
+# TrueType. A system font is used when the bundled one is missing.
+_CJK_REGULAR = [
+    _BUNDLED_DIR / 'NotoSansSC-Regular.ttf',
+    Path('/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf'),
+    Path('/usr/share/fonts/truetype/wqy/wqy-microhei.ttc'),
+    Path('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'),
+]
+_CJK_BOLD = [
+    _BUNDLED_DIR / 'NotoSansSC-Bold.ttf',
+    Path('/usr/share/fonts/truetype/noto/NotoSansSC-Bold.ttf'),
+    Path('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'),
+]
+# Latin-only faces: the last resort, kept so an installation without any CJK font still prints.
+_LATIN_REGULAR = [
+    _BUNDLED_DIR / 'NotoSans-Regular.ttf',
+    Path('/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf'),
+    Path('/usr/share/fonts/opentype/noto/NotoSans-Regular.ttf'),
+    Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
+]
+_LATIN_BOLD = [
+    _BUNDLED_DIR / 'NotoSans-Bold.ttf',
+    Path('/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf'),
+    Path('/usr/share/fonts/opentype/noto/NotoSans-Bold.ttf'),
+    Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'),
+]
+_LATIN_ITALIC = [
+    _BUNDLED_DIR / 'NotoSans-Italic.ttf',
+    Path('/usr/share/fonts/truetype/noto/NotoSans-Italic.ttf'),
+    Path('/usr/share/fonts/opentype/noto/NotoSans-Italic.ttf'),
+    Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf'),
+]
+
 # System paths (Debian/Ubuntu fonts-noto-* packages)
 _SYSTEM_FONT_CANDIDATES = {
-    BODY_FONT: [
-        _BUNDLED_DIR / 'NotoSans-Regular.ttf',
-        Path('/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf'),
-        Path('/usr/share/fonts/opentype/noto/NotoSans-Regular.ttf'),
-        Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
-    ],
-    BOLD_FONT: [
-        _BUNDLED_DIR / 'NotoSans-Bold.ttf',
-        Path('/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf'),
-        Path('/usr/share/fonts/opentype/noto/NotoSans-Bold.ttf'),
-        Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'),
-    ],
-    ITALIC_FONT: [
-        _BUNDLED_DIR / 'NotoSans-Italic.ttf',
-        Path('/usr/share/fonts/truetype/noto/NotoSans-Italic.ttf'),
-        Path('/usr/share/fonts/opentype/noto/NotoSans-Italic.ttf'),
-        Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf'),
-    ],
+    BODY_FONT: [*_CJK_REGULAR, *_LATIN_REGULAR],
+    BOLD_FONT: [*_CJK_BOLD, *_LATIN_BOLD],
+    # No CJK face has an italic cut; the regular one keeps Chinese from dropping out.
+    ITALIC_FONT: [*_CJK_REGULAR, *_LATIN_ITALIC],
     EMOJI_FONT: [
         _BUNDLED_DIR / 'NotoEmoji-Regular.ttf',
         Path('/usr/share/fonts/truetype/noto/NotoEmoji-Regular.ttf'),
@@ -53,6 +74,11 @@ _SYSTEM_FONT_CANDIDATES = {
 _registered = False
 
 
+def candidate_paths(bold: bool = False) -> list[Path]:
+    """Every font file that may be used for body (``bold=False``) or heading text, best first."""
+    return list(_SYSTEM_FONT_CANDIDATES[BOLD_FONT if bold else BODY_FONT])
+
+
 def _register_font(alias: str, path: Path) -> bool:
     try:
         pdfmetrics.registerFont(TTFont(alias, str(path)))
@@ -60,6 +86,24 @@ def _register_font(alias: str, path: Path) -> bool:
     except (TTFError, OSError, ValueError) as exc:
         logger.debug('Could not register font %s from %s: %s', alias, path, exc)
         return False
+
+
+def _register_first(alias: str) -> bool:
+    """Register the first candidate that loads. A file that exists but cannot be read (an OTF
+    face, a truncated download) must not stop the ones after it from being tried."""
+    for path in _SYSTEM_FONT_CANDIDATES[alias]:
+        if path.is_file() and _register_font(alias, path):
+            return True
+    return False
+
+
+def _has_cjk(alias: str) -> bool:
+    """Whether a registered face can draw the Chinese the books are written in."""
+    try:
+        glyphs = pdfmetrics.getFont(alias).face.charToGlyph
+    except Exception:  # noqa: BLE001 - a face without a glyph map is simply not CJK-capable
+        return False
+    return all(ord(c) in glyphs for c in '旅迹行程')
 
 
 @lru_cache(maxsize=1)
@@ -71,23 +115,15 @@ def ensure_pdf_fonts() -> tuple[str, str | None]:
     if _registered:
         return BODY_FONT, EMOJI_FONT if EMOJI_FONT in pdfmetrics.getRegisteredFontNames() else None
 
-    body_path = next((p for p in _SYSTEM_FONT_CANDIDATES[BODY_FONT] if p.is_file()), None)
-    if body_path:
-        _register_font(BODY_FONT, body_path)
-    else:
+    if not _register_first(BODY_FONT):
         logger.warning('PDF body font not found; emoji and non-Latin text may not render')
 
-    emoji_path = next((p for p in _SYSTEM_FONT_CANDIDATES[EMOJI_FONT] if p.is_file()), None)
-    emoji_registered = None
-    if emoji_path and _register_font(EMOJI_FONT, emoji_path):
-        emoji_registered = EMOJI_FONT
-    else:
+    emoji_registered = EMOJI_FONT if _register_first(EMOJI_FONT) else None
+    if not emoji_registered:
         logger.warning('PDF emoji font not found; category icons may not render')
 
     for alias in (BOLD_FONT, ITALIC_FONT):
-        path = next((p for p in _SYSTEM_FONT_CANDIDATES[alias] if p.is_file()), None)
-        if path:
-            _register_font(alias, path)
+        _register_first(alias)
 
     registered = pdfmetrics.getRegisteredFontNames()
     body = BODY_FONT if BODY_FONT in registered else 'Helvetica'
@@ -96,6 +132,8 @@ def ensure_pdf_fonts() -> tuple[str, str | None]:
         bold = BOLD_FONT if BOLD_FONT in registered else BODY_FONT
         italic = ITALIC_FONT if ITALIC_FONT in registered else BODY_FONT
         registerFontFamily(BODY_FONT, normal=BODY_FONT, bold=bold, italic=italic, boldItalic=bold)
+        if not _has_cjk(BODY_FONT):
+            logger.warning('PDF body font has no Chinese glyphs; Chinese text will print as boxes')
 
     _registered = True
     return body, emoji_registered

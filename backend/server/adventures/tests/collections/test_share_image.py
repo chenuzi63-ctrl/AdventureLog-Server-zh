@@ -218,3 +218,39 @@ class ShareImageApiTests(TestCase):
         res = self.client.get(url)
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res['Content-Type'], 'application/pdf')
+
+
+class ShareCardChineseTests(TestCase):
+    def test_dates_are_written_the_way_a_chinese_calendar_reads(self):
+        from adventures.services.exports.share_image import _format_date_range
+
+        self.assertEqual(_format_date_range(date(2026, 12, 31), date(2027, 1, 3)), '2026年12月31日 – 2027年1月3日')
+        self.assertEqual(_format_date_range(date(2026, 6, 12), date(2026, 6, 15)), '2026年6月12日 – 6月15日')
+        self.assertEqual(_format_date_range(date(2026, 6, 12), date(2026, 6, 12)), '2026年6月12日')
+
+    def test_the_card_font_can_draw_chinese(self):
+        from adventures.services.exports.share_image import _font_path
+
+        self.assertIsNotNone(_font_path(False))
+        self.assertTrue(_font_path(False).name.startswith('NotoSansSC'))
+
+
+class ShareCardQrTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='qruser', password='testpass123')
+        self.public = Collection.objects.create(user=self.user, name='Public Trip', is_public=True)
+        self.private = Collection.objects.create(user=self.user, name='Private Trip', is_public=False)
+
+    def test_a_private_record_gets_no_code_unless_it_is_asked_for(self):
+        from adventures.services.exports.share_image import wants_qr
+
+        self.assertFalse(wants_qr(self.private, None))
+        self.assertTrue(wants_qr(self.public, None))
+        self.assertTrue(wants_qr(self.private, '1'))
+        self.assertFalse(wants_qr(self.public, '0'))
+
+    def test_a_card_can_be_made_without_a_code(self):
+        with_code = build_collection_share_image(self.public, 'square', 'http://example.com/x', True)
+        without = build_collection_share_image(self.public, 'square', 'http://example.com/x', False)
+        self.assertNotEqual(with_code, without)
+        self.assertTrue(without.startswith(b'\x89PNG'))

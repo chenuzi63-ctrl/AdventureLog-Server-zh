@@ -38,11 +38,11 @@ TYPE_COLORS = {
 }
 
 TYPE_LABELS = {
-    'location': 'Place',
-    'transportation': 'Transport',
-    'lodging': 'Stay',
-    'note': 'Note',
-    'checklist': 'Checklist',
+    'location': '地点',
+    'transportation': '交通',
+    'lodging': '住宿',
+    'note': '笔记',
+    'checklist': '清单',
 }
 
 # Category colours in the field guide; they repeat after twelve categories.

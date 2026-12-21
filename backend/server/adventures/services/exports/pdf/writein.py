@@ -9,6 +9,7 @@ from qrcode.constants import ERROR_CORRECT_L
 from reportlab.lib import colors
 from reportlab.platypus import Flowable
 
+from .geo import wgs84_to_gcj02
 from .theme import COLOR_FAINT, COLOR_INK, COLOR_MUTED, COLOR_PRIMARY, COLOR_RULE, hex_color
 
 
@@ -254,5 +255,7 @@ class QRCode(Flowable):
 
 
 def map_link(lat: float, lon: float) -> str:
-    """A link that opens the point in whatever maps app the phone has."""
-    return f'https://www.google.com/maps/search/?api=1&query={lat:.6f},{lon:.6f}'
+    """A link that opens the point in a maps app reachable from mainland China. 高德 draws in
+    GCJ-02, so the stored WGS-84 point is shifted first or the marker lands blocks away."""
+    lat, lon = wgs84_to_gcj02(lat, lon)
+    return f'https://uri.amap.com/marker?position={lon:.6f},{lat:.6f}'
