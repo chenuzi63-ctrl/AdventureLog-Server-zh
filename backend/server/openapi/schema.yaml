@@ -2744,6 +2744,48 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/china/collections/{collection_id}/trip-ext/:
+    get:
+      operationId: china_collection_trip_extensions_retrieve
+      description: Public story readers receive empty groups. Only plan members see
+        booking details.
+      summary: Return existing trip extensions keyed by record ID.
+      parameters:
+      - in: path
+        name: collection_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - china
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionTripExtensions'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: Collection unavailable.
   /api/china/footprints/annual-report/:
     get:
       operationId: china_footprints_annual_report_retrieve
@@ -15576,6 +15618,25 @@ components:
       - story_groups
       - story_preview
       - transportations
+    CollectionTripExtensions:
+      type: object
+      properties:
+        transportation:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TripExtensionDetail'
+        lodging:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TripExtensionDetail'
+        location:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TripExtensionDetail'
+      required:
+      - location
+      - lodging
+      - transportation
     CollectionTypeEnum:
       enum:
       - folder

@@ -225,3 +225,47 @@ class TripExtensionApiTests(APITestCase):
                 if field.name != 'id':
                     self.assertTrue(field.null or field.name in ('transportation', 'lodging', 'location'))
             self.assertFalse(any('passport' in name or 'identity' in name for name in actual))
+
+    def test_collection_extensions_match_detail_in_one_extension_query(self):
+        from china_ext.trip_ext.views import _collection_extensions
+
+        TransportationExtension.objects.create(
+            transportation=self.transportation, gate='12A', boarding_time='2026-12-25T08:15:00+08:00',
+        )
+        LodgingExtension.objects.create(lodging=self.lodging, room_type='suite')
+        LocationExtension.objects.create(location=self.location, reservation_required=False)
+        other = Location.objects.create(user=self.owner, name='Outside trip')
+        LocationExtension.objects.create(location=other, reservation_required=True)
+        with self.assertNumQueries(1):
+            self.assertEqual(len(list(_collection_extensions(self.trip))), 3)
+        self.client.force_authenticate(self.viewer)
+        expected = {}
+        for kind in ('transportation', 'lodging', 'location'):
+            parent = getattr(self, kind)
+            expected[kind] = {str(parent.id): self.client.get(self.url(kind, parent)).json()}
+        response = self.client.get(f'/api/china/collections/{self.trip.id}/trip-ext/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), expected)
+
+    def test_collection_extensions_empty_and_missing(self):
+        empty = Collection.objects.create(user=self.owner, name='Empty', type='trip')
+        for trip in (empty, self.trip):
+            response = self.client.get(f'/api/china/collections/{trip.id}/trip-ext/')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {'transportation': {}, 'lodging': {}, 'location': {}})
+        url = f'/api/china/collections/{empty.id}/trip-ext/'
+        empty.delete()
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_collection_extensions_respect_private_plan_and_public_story(self):
+        LodgingExtension.objects.create(lodging=self.lodging, room_type='suite')
+        url = f'/api/china/collections/{self.trip.id}/trip-ext/'
+        self.client.force_authenticate(self.stranger)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.trip.visibility = Collection.Visibility.PUBLIC
+        self.trip.save()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'transportation': {}, 'lodging': {}, 'location': {}})
+        self.client.force_authenticate(self.owner)
+        self.assertIn(str(self.lodging.id), self.client.get(url).json()['lodging'])

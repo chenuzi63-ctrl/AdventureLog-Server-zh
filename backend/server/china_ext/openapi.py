@@ -310,6 +310,12 @@ class TripExtensionDetailSerializer(serializers.Serializer):
     china_ext = TripExtensionFieldsSerializer()
 
 
+class CollectionTripExtensionsSerializer(serializers.Serializer):
+    transportation = serializers.DictField(child=TripExtensionDetailSerializer())
+    lodging = serializers.DictField(child=TripExtensionDetailSerializer())
+    location = serializers.DictField(child=TripExtensionDetailSerializer())
+
+
 class TripExtensionBatchRowSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     china_ext = TripExtensionFieldsSerializer()
@@ -356,6 +362,7 @@ __all__ = [
     'TripBudgetSerializer',
     'TripExpenseListSerializer',
     'TripExpenseSerializer',
+    'CollectionTripExtensionsSerializer',
     'TripExtensionBatchSerializer',
     'TripExtensionDetailSerializer',
     'TripExtensionWriteSerializer',
