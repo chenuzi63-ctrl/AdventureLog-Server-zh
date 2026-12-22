@@ -8,7 +8,7 @@ export type SocialProvider = AuthConfig['social_providers'][number];
 
 /** What the screens assume when the server cannot be asked. */
 export const DEFAULT_AUTH_CONFIG: AuthConfig = {
-	registration: { enabled: true, message: null },
+	registration: { enabled: true, social_enabled: false, message: null },
 	password_policy: { min_length: 6, validators_enabled: false },
 	legal_links: { terms_of_service_url: null, privacy_policy_url: null },
 	social_providers: []
