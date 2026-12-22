@@ -268,6 +268,60 @@ class FootprintApiTests(APITestCase):
         self.assertEqual(dashboard_summary, summary_response.json())
         self.assertEqual(dashboard_summary['districts_count'], 1)
 
+    def test_home_dashboard_matches_summary_for_district_only_checkin(self):
+        FootprintCheckIn.objects.create(
+            user=self.other, kind='region', target_code='510002', source='manual',
+            visited_date=date(2026, 1, 2),
+        )
+        self.make_checkin(self.district)
+        summary_response = self.client.get(SUMMARY_URL)
+        self.assertEqual(summary_response.status_code, 200, summary_response.content)
+        dashboard_response = self.client.get(DASHBOARD_URL)
+        self.assertEqual(dashboard_response.status_code, 200, dashboard_response.content)
+        expected = {
+            'provinces_count': 0,
+            'provinces_total': 34,
+            'cities_count': 0,
+            'districts_count': 1,
+            'scenic_5a_count': 0,
+            'scenic_4a_count': 0,
+            'rail_lines_count': 0,
+            'national_roads_count': 0,
+            'province_adcodes': [],
+        }
+        summary = summary_response.json()
+        dashboard_summary = dashboard_response.json()['footprint_summary']
+        self.assertEqual(summary, expected)
+        self.assertEqual(dashboard_summary, summary)
+        for legacy_key in ('visited_provinces', 'visited_cities', 'visited_locations'):
+            self.assertNotIn(legacy_key, dashboard_summary)
+
+    def test_home_dashboard_matches_summary_for_region_hierarchy_without_scenic(self):
+        self.make_checkin(self.province)
+        self.make_checkin(self.city)
+        self.make_checkin(self.district)
+        summary_response = self.client.get(SUMMARY_URL)
+        self.assertEqual(summary_response.status_code, 200, summary_response.content)
+        dashboard_response = self.client.get(DASHBOARD_URL)
+        self.assertEqual(dashboard_response.status_code, 200, dashboard_response.content)
+        expected = {
+            'provinces_count': 1,
+            'provinces_total': 34,
+            'cities_count': 1,
+            'districts_count': 1,
+            'scenic_5a_count': 0,
+            'scenic_4a_count': 0,
+            'rail_lines_count': 0,
+            'national_roads_count': 0,
+            'province_adcodes': ['510000'],
+        }
+        summary = summary_response.json()
+        dashboard_summary = dashboard_response.json()['footprint_summary']
+        self.assertEqual(summary, expected)
+        self.assertEqual(dashboard_summary, summary)
+        for legacy_key in ('visited_provinces', 'visited_cities', 'visited_locations'):
+            self.assertNotIn(legacy_key, dashboard_summary)
+
     def test_all_footprint_endpoints_require_authentication(self):
         self.client.force_authenticate(None)
         for url in (SUMMARY_URL, SCENIC_URL, TRANSPORT_URL, ANNUAL_URL):
