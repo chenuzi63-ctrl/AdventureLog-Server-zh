@@ -137,18 +137,44 @@ class HomeDashboardApiTests(APITestCase):
     def test_each_module_failure_degrades_independently(self):
         self.populate_active_trip()
         cases = (
-            ('build_next_trip', 'next_trip', None),
-            ('build_upcoming_schedule', 'upcoming_schedule', []),
-            ('build_budget_summary', 'budget_summary', None),
-            ('build_footprint_summary', 'footprint_summary', None),
-        )
-        for builder, field, fallback in cases:
-            with self.subTest(module=field):
-                with mock.patch(
-                    f'china_ext.dashboard.views.{builder}',
+            (
+                mock.patch(
+                    'china_ext.dashboard.views.build_next_trip',
                     side_effect=RuntimeError('test-only module failure'),
-                ), self.assertLogs('china_ext.dashboard.views', level='ERROR'):
-                    response = self.client.get(DASHBOARD_URL)
+                ),
+                'next_trip',
+                None,
+            ),
+            (
+                mock.patch(
+                    'china_ext.dashboard.views.build_upcoming_schedule',
+                    side_effect=RuntimeError('test-only module failure'),
+                ),
+                'upcoming_schedule',
+                [],
+            ),
+            (
+                mock.patch(
+                    'china_ext.dashboard.views.build_budget_summary',
+                    side_effect=RuntimeError('test-only module failure'),
+                ),
+                'budget_summary',
+                None,
+            ),
+            (
+                mock.patch(
+                    'china_ext.dashboard.views.build_footprint_summary',
+                    side_effect=RuntimeError('test-only module failure'),
+                ),
+                'footprint_summary',
+                None,
+            ),
+        )
+        for patcher, field, fallback in cases:
+            with self.subTest(module=field), patcher, self.assertLogs(
+                'china_ext.dashboard.views', level='ERROR',
+            ):
+                response = self.client.get(DASHBOARD_URL)
                 self.assertEqual(response.status_code, 200, response.content)
                 self.assertEqual(response.json()[field], fallback)
                 self.assertTrue(response.json()['generated_at'].endswith('+08:00'))
