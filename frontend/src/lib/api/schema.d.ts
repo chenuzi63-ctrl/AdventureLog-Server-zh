@@ -765,6 +765,26 @@ export interface paths {
         patch: operations["china_budgets_expenses_partial_update"];
         trace?: never;
     };
+    "/api/china/collections/{collection_id}/trip-ext/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return existing trip extensions keyed by record ID.
+         * @description Public story readers receive empty groups. Only plan members see booking details.
+         */
+        get: operations["china_collection_trip_extensions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/china/footprints/annual-report/": {
         parameters: {
             query?: never;
@@ -4969,6 +4989,17 @@ export interface components {
             audience: components["schemas"]["_Audience"];
             /** @description True when a member asked for the story with `as=story`. */
             story_preview: boolean;
+        };
+        CollectionTripExtensions: {
+            transportation: {
+                [key: string]: components["schemas"]["TripExtensionDetail"];
+            };
+            lodging: {
+                [key: string]: components["schemas"]["TripExtensionDetail"];
+            };
+            location: {
+                [key: string]: components["schemas"]["TripExtensionDetail"];
+            };
         };
         /**
          * @description * `folder` - Folder
@@ -11598,6 +11629,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+        };
+    };
+    china_collection_trip_extensions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionTripExtensions"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Collection unavailable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

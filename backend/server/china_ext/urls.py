@@ -13,7 +13,7 @@ from .footprints.views import (
     TransportFootprintListView,
 )
 from .maps.views import MapReverseView, MapSearchView
-from .trip_ext.views import TripExtensionBatchView, TripExtensionDetailView
+from .trip_ext.views import CollectionTripExtensionsView, TripExtensionBatchView, TripExtensionDetailView
 from .views import health_check
 from .weather.views import PackingTemplatesView, WeatherView
 
@@ -57,6 +57,10 @@ urlpatterns = [
     path('map/reverse/', MapReverseView.as_view(), name='china-map-reverse'),
     path('weather/', WeatherView.as_view(), name='china-weather'),
     path('packing-templates/', PackingTemplatesView.as_view(), name='china-packing-templates'),
+    path(
+        'collections/<uuid:collection_id>/trip-ext/', CollectionTripExtensionsView.as_view(),
+        name='china-collection-trip-extensions',
+    ),
     path(
         'trip-ext/<str:kind>/', TripExtensionBatchView.as_view(),
         name='china-trip-ext-batch',

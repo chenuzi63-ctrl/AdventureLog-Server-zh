@@ -2,6 +2,8 @@
 
 import uuid
 
+from django.db.models import F, Value
+from django.db.models.functions import JSONObject
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -9,12 +11,13 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from adventures.access.audience import is_member
+from adventures.access.audience import is_member, readable_collections_q
 from adventures.models import Collection, Location, Lodging, Transportation
-from adventures.permissions import IsOwnerOrSharedWithFullAccess
+from adventures.permissions import CollectionShared, IsOwnerOrSharedWithFullAccess
 
 from china_ext.openapi import (
     CHINA_TAG,
+    CollectionTripExtensionsSerializer,
     TripExtensionBatchSerializer,
     TripExtensionDetailSerializer,
     TripExtensionWriteSerializer,
@@ -95,6 +98,53 @@ class TripExtensionPermissionView(APIView):
         if not permission.has_object_permission(request, self, parent):
             raise PermissionDenied('你没有权限访问该行程条目。')
         return parent
+
+
+def _collection_extensions(collection):
+    # A common JSON column lets PostgreSQL combine three different table shapes.
+    queries = []
+    for kind, resource in RESOURCES.items():
+        parent = resource['parent_field']
+        lookup = f"{parent}__{resource['trip_lookup']}"
+        fields = resource['serializer_class'].Meta.fields
+        queries.append(
+            resource['extension_model'].objects.filter(**{lookup: collection}).values(
+                kind=Value(kind),
+                parent_id=F(f'{parent}_id'),
+                payload=JSONObject(**{name: F(name) for name in fields}),
+            )
+        )
+    return queries[0].union(*queries[1:], all=True)
+
+
+class CollectionTripExtensionsView(APIView):
+    permission_classes = [CollectionShared]
+    openapi_tags = [CHINA_TAG]
+
+    @extend_schema(
+        operation_id='china_collection_trip_extensions_retrieve',
+        responses={200: CollectionTripExtensionsSerializer, 404: OpenApiResponse(description='Collection unavailable.')},
+    )
+    def get(self, request, collection_id):
+        """Return existing trip extensions keyed by record ID.
+
+        Public story readers receive empty groups. Only plan members see booking details.
+        """
+        trip = get_object_or_404(Collection.objects.filter(readable_collections_q(request)).distinct(), pk=collection_id)
+        self.check_object_permissions(request, trip)
+        groups = {kind: {} for kind in RESOURCES}
+        if not is_member(request, trip):
+            return Response(groups)
+
+        for row in _collection_extensions(trip):
+            kind = row['kind']
+            resource = RESOURCES[kind]
+            model = resource['extension_model']
+            # Restore typed values (especially datetimes) before detail serialization.
+            data = {key: model._meta.get_field(key).to_python(value) for key, value in row['payload'].items()}
+            record_id = str(row['parent_id'])
+            groups[kind][record_id] = {'id': record_id, 'china_ext': resource['serializer_class'](data).data}
+        return Response(groups)
 
 
 class TripExtensionBatchView(TripExtensionPermissionView):
