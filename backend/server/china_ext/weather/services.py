@@ -1,7 +1,7 @@
 """AMap live/forecast aggregation, city fallback, coalescing cache and stale fallback.
 
 Fresh entries keep the original TTLs (30 minutes for live, 3 hours for the
-forecast).  A seven-day stale copy is kept alongside each successful payload so
+forecast).  Stale copies last seven days for live data and one day for forecasts so
 that AMap QPS limits, timeouts or network failures return the most recent data
 instead of an error.  Concurrent requests for the same key are merged with a
 per-key cache lock so only one upstream round is issued.  After a failed load a
@@ -10,8 +10,11 @@ upstream while stale data is still available.
 """
 
 import hashlib
+import logging
+import re
 import time
 import uuid
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from django.core.cache import cache
@@ -20,14 +23,18 @@ from django.utils import timezone
 from china_ext.utils.http import UpstreamError, amap_api_key, get_upstream_json
 from .resolution import remember_city_adcode, resolve_city_adcode
 
+logger = logging.getLogger(__name__)
+SHANGHAI = ZoneInfo('Asia/Shanghai')
 AMAP_WEATHER_URL = 'https://restapi.amap.com/v3/weather/weatherInfo'
 LIVE_CACHE_SECONDS = 30 * 60
 FORECAST_CACHE_SECONDS = 3 * 60 * 60
-STALE_CACHE_SECONDS = 7 * 24 * 60 * 60
+LIVE_STALE_CACHE_SECONDS = 7 * 24 * 60 * 60
+FORECAST_STALE_CACHE_SECONDS = 24 * 60 * 60
 LOCK_TIMEOUT_SECONDS = 30
 LOCK_WAIT_SECONDS = 15
 LOCK_POLL_SECONDS = 0.05
-FAILURE_BACKOFF_SECONDS = 30
+FAILURE_BACKOFF_SECONDS = 10
+RETRY_DELAY_SECONDS = 0.4
 UPSTREAM_COUNTER_KEY = 'china:weather:upstream:calls'
 
 
@@ -36,7 +43,7 @@ class WeatherNotFound(Exception):
 
 
 def _now_iso():
-    return timezone.now().astimezone(ZoneInfo('Asia/Shanghai')).isoformat()
+    return timezone.now().astimezone(SHANGHAI).isoformat()
 
 
 def _text(value):
@@ -82,21 +89,42 @@ def _entry_value(entry):
     return entry, _now_iso()
 
 
-def _read_fresh(key, missing):
-    entry = cache.get(key, missing)
-    if entry is missing:
-        return missing
-    value, fetched_at = _entry_value(entry)
-    return value, False, fetched_at
+def _cast_date(cast):
+    if isinstance(cast, dict):
+        try:
+            return date.fromisoformat(cast.get('date'))
+        except (TypeError, ValueError):
+            pass
+    return date.min
 
 
-def _read_stale(stale_key, missing):
-    entry = cache.get(stale_key, missing)
-    if entry is missing:
-        return missing
+def _read_stale(kind, stale_key, error):
+    entry = cache.get(stale_key)
+    if entry is None:
+        return None
+    if kind == 'forecast' and (not isinstance(entry, dict) or not entry.get('fetched_at')):
+        return None
     value, fetched_at = _entry_value(entry)
     if value is None:
-        return missing
+        return None
+    now = timezone.now()
+    try:
+        age = int((now - datetime.fromisoformat(fetched_at)).total_seconds())
+    except (TypeError, ValueError):
+        return None
+    if kind == 'forecast':
+        # Older deployments wrote seven-day entries. Enforce the new TTL on reads too.
+        if age >= FORECAST_STALE_CACHE_SECONDS:
+            return None
+        today = now.astimezone(SHANGHAI).date()
+        casts = value.get('casts') if isinstance(value, dict) else None
+        if not isinstance(casts, list) or not casts or _cast_date(casts[-1]) < today:
+            return None
+        value = {**value, 'casts': [cast for cast in casts if _cast_date(cast) >= today]}
+    logger.warning(
+        'Weather stale fallback kind=%s error=%s age_seconds=%s',
+        kind, type(error).__name__, age,
+    )
     return value, True, fetched_at
 
 
@@ -108,14 +136,22 @@ def _cached(kind, identifier, timeout, loader):
     lock_key = _lock_key(kind, identifier)
     fail_key = _fail_key(kind, identifier)
 
-    fresh = _read_fresh(key, missing)
-    if fresh is not missing:
-        return fresh
-
-    if cache.get(fail_key):
-        stale = _read_stale(stale_key, missing)
-        if stale is not missing:
+    def read_available():
+        entry = cache.get(key, missing)
+        if entry is not missing:
+            value, fetched_at = _entry_value(entry)
+            return value, False, fetched_at
+        if cache.get(fail_key):
+            error = UpstreamError('Weather upstream is cooling down.')
+            stale = _read_stale(kind, stale_key, error)
+            if stale is None:
+                raise error
             return stale
+        return None
+
+    cached = read_available()
+    if cached is not None:
+        return cached
 
     token = uuid.uuid4().hex
     acquired = False
@@ -127,47 +163,42 @@ def _cached(kind, identifier, timeout, loader):
             acquired = True  # cache backend unavailable: proceed without coalescing
         if acquired:
             break
-        fresh = _read_fresh(key, missing)
-        if fresh is not missing:
-            return fresh
-        stale = _read_stale(stale_key, missing)
-        if stale is not missing and cache.get(fail_key):
-            return stale
+        cached = read_available()
+        if cached is not None:
+            return cached
         if time.monotonic() >= deadline:
             break
         time.sleep(LOCK_POLL_SECONDS)
 
     if not acquired:
-        stale = _read_stale(stale_key, missing)
-        if stale is not missing:
-            return stale
-        raise UpstreamError('Weather upstream is busy.')
+        error = UpstreamError('Weather upstream is busy.')
+        stale = _read_stale(kind, stale_key, error)
+        if stale is None:
+            raise error
+        return stale
 
     try:
-        fresh = _read_fresh(key, missing)
-        if fresh is not missing:
-            return fresh
-        if cache.get(fail_key):
-            stale = _read_stale(stale_key, missing)
-            if stale is not missing:
+        cached = read_available()
+        if cached is not None:
+            return cached
+        try:
+            value = loader(identifier)
+        except UpstreamError as exc:
+            try:
+                cache.set(fail_key, 1, FAILURE_BACKOFF_SECONDS)
+            except Exception:
+                pass
+            stale = _read_stale(kind, stale_key, exc)
+            if stale is not None:
                 return stale
-            raise UpstreamError('Weather upstream is cooling down.')
-        value = loader(identifier)
+            raise
         fetched_at = _now_iso()
         entry = {'value': value, 'fetched_at': fetched_at}
         cache.set(key, entry, timeout)
         if value is not None:
-            cache.set(stale_key, entry, STALE_CACHE_SECONDS)
+            stale_ttl = FORECAST_STALE_CACHE_SECONDS if kind == 'forecast' else LIVE_STALE_CACHE_SECONDS
+            cache.set(stale_key, entry, stale_ttl)
         return value, False, fetched_at
-    except UpstreamError:
-        try:
-            cache.set(fail_key, 1, FAILURE_BACKOFF_SECONDS)
-        except Exception:
-            pass
-        stale = _read_stale(stale_key, missing)
-        if stale is not missing:
-            return stale
-        raise
     finally:
         try:
             if cache.get(lock_key) == token:
@@ -176,18 +207,37 @@ def _cached(kind, identifier, timeout, loader):
             pass
 
 
+def _warn_amap_failure(kind, payload, key):
+    fields = payload if isinstance(payload, dict) else {}
+
+    def safe_field(name, pattern):
+        text = str(fields.get(name, ''))
+        if key.lower() in text.lower() or not re.fullmatch(pattern, text):
+            return '-'
+        return text
+
+    logger.warning(
+        'AMap weather failure kind=%s status=%s info=%s infocode=%s',
+        kind, safe_field('status', r'[0-9]'), safe_field('info', r'[A-Z_0-9]{1,64}'),
+        safe_field('infocode', r'[0-9]{5}'),
+    )
+
+
 def _request_weather(identifier, extensions):
     key = amap_api_key()
-    _record_upstream_call()
-    payload = get_upstream_json(AMAP_WEATHER_URL, params={
-        'key': key,
-        'city': identifier,
-        'extensions': extensions,
-        'output': 'json',
-    })
-    if not isinstance(payload, dict) or payload.get('status') != '1':
-        raise UpstreamError('AMap weather request failed.')
-    return payload
+    params = {'key': key, 'city': identifier, 'extensions': extensions, 'output': 'json'}
+    for attempt in range(2):
+        _record_upstream_call()
+        try:
+            payload = get_upstream_json(AMAP_WEATHER_URL, params=params)
+            if isinstance(payload, dict) and payload.get('status') == '1':
+                return payload
+            _warn_amap_failure('live' if extensions == 'base' else 'forecast', payload, key)
+            raise UpstreamError('AMap weather request failed.')
+        except UpstreamError:
+            if attempt:
+                raise
+            time.sleep(RETRY_DELAY_SECONDS)
 
 
 def _fetch_live(identifier):
@@ -287,6 +337,10 @@ def get_weather(adcode=None, city=None):
         )
         if city and resolved_adcode and resolved_adcode.isdigit() and len(resolved_adcode) == 6:
             remember_city_adcode(city, resolved_adcode)
+        timestamps = [
+            fetched for raw, fetched in ((live_raw, live_fetched), (forecast_raw, forecast_fetched))
+            if raw is not None and fetched
+        ]
         return {
             'provider': 'amap',
             'resolved_adcode': resolved_adcode,
@@ -298,9 +352,7 @@ def get_weather(adcode=None, city=None):
             ),
             'fallback_used': index > 0,
             'stale': live_stale or forecast_stale,
-            'updated_at': (
-                live_fetched if live_raw is not None else forecast_fetched
-            ) or _now_iso(),
+            'updated_at': min(timestamps, key=datetime.fromisoformat) if timestamps else _now_iso(),
             'live': _live_payload(live_raw),
             'forecasts': _forecast_payload(forecast_raw),
         }

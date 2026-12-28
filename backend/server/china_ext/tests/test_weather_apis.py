@@ -1,6 +1,7 @@
 import os
 import threading
 import time
+from datetime import datetime
 from unittest.mock import patch
 
 import requests
@@ -25,7 +26,8 @@ def forecast(adcode='530400', city='玉溪市'):
     return {
         'adcode': adcode, 'city': city,
         'casts': [{
-            'date': '2026-12-18', 'week': '5', 'dayweather': '晴', 'nightweather': '多云',
+            'date': datetime.now(weather_services.SHANGHAI).date().isoformat(),
+            'week': '5', 'dayweather': '晴', 'nightweather': '多云',
             'daytemp': '20', 'nighttemp': '7', 'daywind': '南', 'daypower': '≤3',
         }],
     }
@@ -97,9 +99,10 @@ class WeatherApiTests(APITestCase):
             call.args[2] for call in weather_sets
             if call.args[2] in (1800, 10800)
         ]
-        stale_timeouts = [call.args[2] for call in weather_sets if call.args[2] == 604800]
+        timeouts = {call.args[0]: call.args[2] for call in weather_sets}
         self.assertEqual(fresh_timeouts, [1800, 10800])
-        self.assertEqual(len(stale_timeouts), 2, 'live and forecast each keep a 7-day stale copy')
+        self.assertEqual(timeouts[weather_services._stale_key('live', '530400')], 604800)
+        self.assertEqual(timeouts[weather_services._stale_key('forecast', '530400')], 86400)
 
     @patch('china_ext.utils.http.requests.get')
     def test_empty_district_and_parent_fall_back_to_city_name(self, get):
@@ -166,7 +169,7 @@ class WeatherApiTests(APITestCase):
         self.assertEqual(payload['updated_at'], first_updated_at)
         self.assertEqual(payload['live']['temperature_c'], 16)
         self.assertEqual(payload['forecasts'][0]['high_c'], 20)
-        self.assertEqual(get.call_count, 4, 'both fresh entries expired, both upstream calls failed')
+        self.assertEqual(get.call_count, 6, 'both upstream calls failed twice after the initial fill')
 
     @patch('china_ext.utils.http.requests.get')
     def test_upstream_failure_without_stale_returns_503_and_backs_off(self, get):
@@ -177,7 +180,101 @@ class WeatherApiTests(APITestCase):
 
         self.assertEqual(first.status_code, 503)
         self.assertEqual(second.status_code, 503)
-        self.assertEqual(get.call_count, 1, 'failure backoff must suppress immediate retries')
+        self.assertEqual(get.call_count, 2, 'failure backoff must suppress the second request')
+
+    def _seed_forecast_fallback(self, dates, fetched_at, *, cooling_down=True):
+        cache.set(weather_services._cache_key('live', '530400'), {
+            'value': live(), 'fetched_at': '2026-12-28T00:01:00+08:00',
+        })
+        cache.set(weather_services._stale_key('forecast', '530400'), {
+            'value': {**forecast(), 'casts': [{'date': day} for day in dates]},
+            'fetched_at': fetched_at,
+        })
+        if cooling_down:
+            cache.set(weather_services._fail_key('forecast', '530400'), 1, 10)
+
+    @patch.object(weather_services, 'timezone')
+    def test_stale_forecast_must_cover_today_in_shanghai_and_be_under_one_day_old(self, clock):
+        clock.now.return_value = datetime.fromisoformat('2026-12-27T16:02:00+00:00')
+        for dates, fetched_at in [
+            (['2026-12-26', '2026-12-27'], '2026-12-27T23:00:00+08:00'),
+            (['2026-12-28'], '2026-12-27T00:02:00+08:00'),
+            (['2026-12-28', 'invalid'], '2026-12-27T23:00:00+08:00'),
+            ([], '2026-12-27T23:00:00+08:00'),
+        ]:
+            with self.subTest(dates=dates, fetched_at=fetched_at):
+                self._seed_forecast_fallback(dates, fetched_at)
+                payload = weather_services.get_weather(adcode='530400')
+                self.assertEqual(payload['forecasts'], [])
+                self.assertFalse(payload['stale'])
+                self.assertEqual(payload['updated_at'], '2026-12-28T00:01:00+08:00')
+
+    @patch.object(weather_services, 'timezone')
+    def test_valid_stale_forecast_keeps_today_and_uses_older_timestamp(self, clock):
+        clock.now.return_value = datetime.fromisoformat('2026-12-27T16:02:00+00:00')
+        fetched_at = '2026-12-27T23:00:00+08:00'
+        self._seed_forecast_fallback(['2026-12-27', '2026-12-28'], fetched_at)
+        with self.assertLogs(weather_services.logger, level='WARNING') as logs:
+            response = self.client.get('/api/china/weather/', {'adcode': '530400'})
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(payload['stale'])
+        self.assertEqual([day['date'] for day in payload['forecasts']], ['2026-12-28'])
+        self.assertEqual(payload['updated_at'], fetched_at)
+        self.assertIn('age_seconds=3720', logs.output[0])
+
+    def test_fresh_data_uses_earliest_instant_across_timezones(self):
+        cache.set(weather_services._cache_key('live', '530400'), {
+            'value': live(), 'fetched_at': '2026-12-28T00:01:00+00:00',
+        })
+        cache.set(weather_services._cache_key('forecast', '530400'), {
+            'value': forecast(), 'fetched_at': '2026-12-28T07:59:00+08:00',
+        })
+        payload = weather_services.get_weather(adcode='530400')
+        self.assertFalse(payload['stale'])
+        self.assertEqual(payload['updated_at'], '2026-12-28T07:59:00+08:00')
+
+    @patch('china_ext.weather.services.time.sleep')
+    @patch('china_ext.utils.http.requests.get')
+    def test_transient_failure_retries_once_then_caches_success(self, get, sleep):
+        get.side_effect = [
+            requests.Timeout('mock timeout'),
+            json_response({'status': '1', 'lives': [live()]}),
+            json_response({'status': '1', 'forecasts': [forecast()]}),
+        ]
+        with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
+            payload = weather_services.get_weather(adcode='530400')
+            self.assertEqual(weather_services.get_weather(adcode='530400'), payload)
+        self.assertFalse(payload['stale'])
+        self.assertEqual(payload['live']['temperature_c'], 16)
+        sleep.assert_called_once_with(0.4)
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual(cache.get(weather_services.UPSTREAM_COUNTER_KEY), 3)
+        self.assertIsNone(cache.get(weather_services._fail_key('live', '530400')))
+
+    @patch.object(weather_services, 'timezone')
+    @patch('china_ext.weather.services.time.sleep')
+    @patch('china_ext.weather.services.get_upstream_json')
+    def test_amap_failure_and_stale_warnings_exclude_secrets_and_urls(self, upstream, sleep, clock):
+        clock.now.return_value = datetime.fromisoformat('2026-12-28T00:02:00+08:00')
+        self._seed_forecast_fallback(['2026-12-28'], '2026-12-27T23:00:00+08:00', cooling_down=False)
+        marker = 'SENSITIVE_TEST_VALUE'
+        upstream.side_effect = [
+            {'status': '0', 'info': 'CUQPS_HAS_EXCEEDED_THE_LIMIT', 'infocode': '10021'},
+            {'status': '0', 'info': marker, 'infocode': weather_services.AMAP_WEATHER_URL},
+        ]
+        with patch.dict(os.environ, {'AMAP_API_KEY': marker}), self.assertLogs(
+            weather_services.logger, level='WARNING',
+        ) as logs, patch.object(cache, 'set', wraps=cache.set) as cache_set:
+            payload = weather_services.get_weather(adcode='530400')
+        self.assertTrue(payload['stale'])
+        sleep.assert_called_once_with(0.4)
+        cache_set.assert_any_call(weather_services._fail_key('forecast', '530400'), 1, 10)
+        output = '\n'.join(logs.output)
+        self.assertIn('kind=forecast status=0 info=CUQPS_HAS_EXCEEDED_THE_LIMIT infocode=10021', output)
+        self.assertIn('stale fallback kind=forecast error=UpstreamError age_seconds=3720', output)
+        for forbidden in (marker, 'key=', weather_services.AMAP_WEATHER_URL, '530400'):
+            self.assertNotIn(forbidden, output)
 
     @patch('china_ext.utils.http.requests.get')
     def test_concurrent_requests_coalesce_into_single_upstream_round(self, get):
