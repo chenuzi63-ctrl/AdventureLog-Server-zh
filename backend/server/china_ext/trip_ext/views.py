@@ -212,7 +212,7 @@ class TripExtensionDetailView(TripExtensionPermissionView):
 
         Fields that are left out are cleared. `201` when the extension is created.
         """
-        return self._write(request, kind, object_id)
+        return self._write(request, kind, object_id, partial=False)
 
     @extend_schema(
         operation_id='china_trip_ext_detail_partial_update',
@@ -225,9 +225,9 @@ class TripExtensionDetailView(TripExtensionPermissionView):
 
         Only the fields you send change. `201` when the extension is created.
         """
-        return self._write(request, kind, object_id)
+        return self._write(request, kind, object_id, partial=True)
 
-    def _write(self, request, kind, object_id):
+    def _write(self, request, kind, object_id, *, partial):
         resource = _resource(kind)
         parent = self.get_parent(request, resource, object_id)
         extension_model = resource['extension_model']
@@ -236,15 +236,18 @@ class TripExtensionDetailView(TripExtensionPermissionView):
         created = extension is None
         if extension is None:
             extension = extension_model(**{parent_field: parent})
-        serializer = resource['serializer_class'](
-            extension, data=_payload(request.data), partial=True
-        )
+        serializer_class = resource['serializer_class']
+        payload = _payload(request.data)
+        if not partial:
+            # DRF skips omitted optional fields even on full updates.
+            payload = {field: payload.get(field) for field in serializer_class.Meta.fields}
+        serializer = serializer_class(extension, data=payload, partial=partial)
         serializer.is_valid(raise_exception=True)
         extension = serializer.save()
         response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
         return Response({
             'id': str(parent.id),
-            'china_ext': resource['serializer_class'](extension).data,
+            'china_ext': serializer_class(extension).data,
         }, status=response_status)
 
     @extend_schema(
