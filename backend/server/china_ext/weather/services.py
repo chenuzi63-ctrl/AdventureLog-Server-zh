@@ -120,7 +120,6 @@ def _read_stale(kind, stale_key, error):
         casts = value.get('casts') if isinstance(value, dict) else None
         if not isinstance(casts, list) or not casts or _cast_date(casts[-1]) < today:
             return None
-        value = {**value, 'casts': [cast for cast in casts if _cast_date(cast) >= today]}
     logger.warning(
         'Weather stale fallback kind=%s error=%s age_seconds=%s',
         kind, type(error).__name__, age,
@@ -291,6 +290,8 @@ def _forecast_payload(raw):
     casts = raw.get('casts')
     if not isinstance(casts, list):
         return []
+    # Even a fresh three-hour entry can span midnight in Shanghai.
+    today = timezone.now().astimezone(SHANGHAI).date()
     return [{
         'date': _text(cast.get('date')),
         'week': _week(cast.get('week')),
@@ -299,7 +300,7 @@ def _forecast_payload(raw):
         'high_c': _integer(cast.get('daytemp')),
         'low_c': _integer(cast.get('nighttemp')),
         'day_wind': _day_wind(cast),
-    } for cast in casts if isinstance(cast, dict)]
+    } for cast in casts if _cast_date(cast) >= today]
 
 
 def get_weather(adcode=None, city=None):
@@ -317,18 +318,28 @@ def get_weather(adcode=None, city=None):
             candidates.append(city)
 
     for index, identifier in enumerate(candidates):
-        live_raw, live_stale, live_fetched = _cached(
-            'live', identifier, LIVE_CACHE_SECONDS, _fetch_live
-        )
+        upstream_error = None
+        try:
+            live_raw, live_stale, live_fetched = _cached(
+                'live', identifier, LIVE_CACHE_SECONDS, _fetch_live
+            )
+        except UpstreamError as exc:
+            upstream_error = exc
+            live_raw, live_stale, live_fetched = None, False, None
         try:
             forecast_raw, forecast_stale, forecast_fetched = _cached(
                 'forecast', identifier, FORECAST_CACHE_SECONDS, _fetch_forecast
             )
-        except UpstreamError:
-            if live_raw is None:
-                raise
+        except UpstreamError as exc:
+            upstream_error = exc
             forecast_raw, forecast_stale, forecast_fetched = None, False, None
+
+        forecasts = _forecast_payload(forecast_raw)
+        if not forecasts:
+            forecast_raw, forecast_stale = None, False
         if live_raw is None and forecast_raw is None:
+            if upstream_error is not None:
+                raise upstream_error
             continue
         resolved_adcode = (
             _text((live_raw or {}).get('adcode'))
@@ -354,6 +365,6 @@ def get_weather(adcode=None, city=None):
             'stale': live_stale or forecast_stale,
             'updated_at': min(timestamps, key=datetime.fromisoformat) if timestamps else _now_iso(),
             'live': _live_payload(live_raw),
-            'forecasts': _forecast_payload(forecast_raw),
+            'forecasts': forecasts,
         }
     raise WeatherNotFound('No weather found for the requested city.')

@@ -110,6 +110,29 @@ class TripExtensionApiTests(APITestCase):
             {'reservation_required': False, 'ticket_price_note': '淡季 40 元'},
         )
 
+    def test_patch_preserves_omitted_fields_and_put_clears_them(self):
+        for kind, existing, changes in (
+            ('transportation', {'booking_note': '已出票'}, {'gate': '8B'}),
+            ('lodging', {'phone': '0877-0000000'}, {'room_type': '双床房'}),
+            ('location', {'reservation_required': True}, {'opening_hours': '全天'}),
+        ):
+            with self.subTest(kind=kind):
+                url = self.url(kind, getattr(self, kind))
+                created = self.client.put(url, existing, format='json')
+                self.assertEqual(created.status_code, 201, created.content)
+
+                patched = self.client.patch(url, changes, format='json')
+                self.assertEqual(patched.status_code, 200, patched.content)
+                expected = {**created.json()['china_ext'], **existing, **changes}
+                self.assertEqual(patched.json()['china_ext'], expected)
+                self.assertEqual(self.client.get(url).json()['china_ext'], expected)
+
+                replaced = self.client.put(url, {'china_ext': changes}, format='json')
+                self.assertEqual(replaced.status_code, 200, replaced.content)
+                expected = {field: changes.get(field) for field in expected}
+                self.assertEqual(replaced.json()['china_ext'], expected)
+                self.assertEqual(self.client.get(url).json()['china_ext'], expected)
+
     def test_naive_datetimes_default_to_asia_shanghai(self):
         response = self.client.patch(
             self.url('transportation', self.transportation),

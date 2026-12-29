@@ -176,11 +176,71 @@ class WeatherApiTests(APITestCase):
         get.side_effect = requests.Timeout('mock timeout')
         with patch.dict(os.environ, {'AMAP_API_KEY': 'unit-test-amap-key'}):
             first = self.client.get('/api/china/weather/', {'adcode': '530400'})
+            self.assertEqual(get.call_count, 4, 'both live and forecast retry once')
             second = self.client.get('/api/china/weather/', {'adcode': '530400'})
 
         self.assertEqual(first.status_code, 503)
         self.assertEqual(second.status_code, 503)
-        self.assertEqual(get.call_count, 2, 'failure backoff must suppress the second request')
+        self.assertEqual(get.call_count, 4, 'failure backoff must suppress both retries on the second request')
+
+    @patch.object(weather_services, '_fetch_forecast')
+    @patch.object(weather_services, '_fetch_live', side_effect=weather_services.UpstreamError('timeout'))
+    def test_live_failure_without_cache_returns_cached_forecast(self, fetch_live, fetch_forecast):
+        fetched_at = weather_services._now_iso()
+        cache.set(weather_services._cache_key('forecast', '530400'), {
+            'value': forecast(), 'fetched_at': fetched_at,
+        }, weather_services.FORECAST_CACHE_SECONDS)
+
+        response = self.client.get('/api/china/weather/', {'adcode': '530400'})
+
+        self.assertEqual(response.status_code, 200, response.content)
+        payload = response.json()
+        self.assertIsNone(payload['live'])
+        self.assertEqual(payload['forecasts'][0]['high_c'], 20)
+        self.assertEqual(payload['updated_at'], fetched_at)
+        self.assertFalse(payload['stale'])
+        fetch_live.assert_called_once_with('530400')
+        fetch_forecast.assert_not_called()
+
+    @patch.object(weather_services, '_fetch_forecast', return_value=None)
+    @patch.object(weather_services, '_fetch_live', side_effect=weather_services.UpstreamError('timeout'))
+    def test_live_failure_and_empty_forecast_return_503(self, fetch_live, fetch_forecast):
+        response = self.client.get('/api/china/weather/', {'adcode': '530400'})
+        self.assertEqual(response.status_code, 503)
+        fetch_forecast.assert_called_once_with('530400')
+
+    @patch.object(weather_services, 'timezone')
+    @patch.object(weather_services, '_fetch_forecast')
+    def test_fresh_forecast_drops_yesterday_at_shanghai_midnight(self, fetch_forecast, clock):
+        clock.now.return_value = datetime.fromisoformat('2026-12-27T15:55:00+00:00')
+        dates = ['2026-12-27', '2026-12-28', '2026-12-29']
+        fetch_forecast.return_value = {**forecast(), 'casts': [{'date': day} for day in dates]}
+        with patch.object(weather_services, '_fetch_live', return_value=live()):
+            before = weather_services.get_weather(adcode='530400')
+            clock.now.return_value = datetime.fromisoformat('2026-12-27T16:00:00+00:00')
+            after = weather_services.get_weather(adcode='530400')
+
+        self.assertEqual([day['date'] for day in before['forecasts']], dates)
+        self.assertEqual([day['date'] for day in after['forecasts']], dates[1:])
+        self.assertFalse(after['stale'])
+        self.assertEqual(after['updated_at'], before['updated_at'])
+        fetch_forecast.assert_called_once_with('530400')
+
+    @patch.object(weather_services, 'timezone')
+    def test_fully_expired_fresh_forecast_does_not_age_live_weather(self, clock):
+        clock.now.return_value = datetime.fromisoformat('2026-12-27T16:05:00+00:00')
+        live_fetched = '2026-12-28T00:03:00+08:00'
+        cache.set(weather_services._cache_key('live', '530400'), {
+            'value': live(), 'fetched_at': live_fetched,
+        })
+        cache.set(weather_services._cache_key('forecast', '530400'), {
+            'value': {**forecast(), 'casts': [{'date': '2026-12-27'}]},
+            'fetched_at': '2026-12-27T23:30:00+08:00',
+        })
+
+        payload = weather_services.get_weather(adcode='530400')
+        self.assertEqual(payload['forecasts'], [])
+        self.assertEqual(payload['updated_at'], live_fetched)
 
     def _seed_forecast_fallback(self, dates, fetched_at, *, cooling_down=True):
         cache.set(weather_services._cache_key('live', '530400'), {
